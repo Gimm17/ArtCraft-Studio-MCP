@@ -20,17 +20,22 @@ const packageJson = JSON.parse(readFileSync('./package.json', 'utf8'));
 const manifest = {
   manifest_version: 3,
   default_locale: 'en',
-  name: 'MCP SuperAssistant',
+  name: 'ArtCraft Studio — MCP Bridge',
   browser_specific_settings: {
     gecko: {
-      id: 'admin@mcpsuperassistant.ai', // must match the published AMO listing
+      id: 'artcraft-studio-bridge@artcraft.local',
       // Firefox 140+ built-in consent; telemetry.ts honours it.
       data_collection_permissions: { required: ['none'], optional: ['technicalAndInteraction'] },
     },
   },
   version: packageJson.version,
-  description: 'MCP SuperAssistant',
+  description:
+    'ArtCraft Studio MCP Bridge for Gemini Web & AI Chats — Live FigCraft Canvas Preview, Auto-Execute & Warm Compact Studio UI',
   host_permissions: [
+    'http://localhost:3006/*',
+    'http://127.0.0.1:3006/*',
+    'http://localhost:3007/*',
+    'http://127.0.0.1:3007/*',
     '*://*.perplexity.ai/*',
     '*://*.chat.openai.com/*',
     '*://*.chatgpt.com/*',
@@ -63,7 +68,7 @@ const manifest = {
         default: 'Alt+Shift+A',
         mac: 'Alt+Shift+A',
       },
-      description: 'Send current page to your AI',
+      description: 'Send current page to ArtCraft Studio AI chat',
     },
   },
   background: {

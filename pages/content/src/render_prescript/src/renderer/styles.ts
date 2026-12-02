@@ -6,54 +6,54 @@ const useDarkTheme = isDarkTheme();
 // Per-host CSS-variable overrides so the block reads as "native" on each site.
 // Only override what visibly clashes (font-family, radius, dark bg).
 const HOST_OVERRIDES: Record<string, string> = {
-  'gemini.google.com': `.function-block{--border-radius-lg:16px;--font-system:'Google Sans',Roboto,sans-serif;}`,
-  'aistudio.google.com': `.function-block{--border-radius-lg:12px;--font-system:'Google Sans',Roboto,sans-serif;}`,
-  'chatgpt.com': `.function-block{--border-radius-lg:12px;} .function-block.theme-dark{--dark-bg:#303030;--dark-surface:#424242;}`,
-  'www.perplexity.ai': `.function-block{--border-radius-lg:8px;--font-system:'FK Grotesk Neue',ui-sans-serif,sans-serif;}`,
+  'gemini.google.com': `.function-block{--border-radius-lg:14px;--font-system:'Inter','Google Sans',Roboto,sans-serif;}`,
+  'aistudio.google.com': `.function-block{--border-radius-lg:12px;--font-system:'Inter','Google Sans',Roboto,sans-serif;}`,
+  'chatgpt.com': `.function-block{--border-radius-lg:12px;}`,
+  'www.perplexity.ai': `.function-block{--border-radius-lg:10px;--font-system:'FK Grotesk Neue',ui-sans-serif,sans-serif;}`,
   'chat.deepseek.com': `.function-block{--border-radius-lg:12px;}`,
   'grok.com': `.function-block{--border-radius-lg:12px;}`,
 };
 
 const baseStyles = `
-  /* CSS Custom Properties for Performance */
+  /* CSS Custom Properties for Performance (ArtCraft Warm Compact Studio + Deep Ink Console) */
   .function-block {
-    /* Light theme variables */
-    --light-bg: #ffffff;
-    --light-text: #202124;
-    --light-text-secondary: #5f6368;
-    --light-text-tertiary: #3c4043;
-    --light-border: rgba(0,0,0,0.03);
-    --light-border-secondary: rgba(0,0,0,0.06);
-    --light-border-tertiary: rgba(0,0,0,0.12);
-    --light-shadow: 0 3px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.05);
-    --light-surface: #f1f3f4;
-    --light-surface-secondary: #f5f7f9;
-    --light-surface-tertiary: #f8f9fa;
-    --light-primary: #1a73e8;
-    --light-primary-hover: #1967d2;
-    --light-primary-surface: #e8f0fe;
-    --light-success: #34a853;
-    --light-error: #ea4335;
-    --light-warning: #fbbc04;
+    /* Light theme variables — Warm Compact Studio */
+    --light-bg: #FFF8E6;
+    --light-text: #172B2D;
+    --light-text-secondary: #546D6E;
+    --light-text-tertiary: #3D5557;
+    --light-border: #D6BE85;
+    --light-border-secondary: #DFCA96;
+    --light-border-tertiary: #CBB279;
+    --light-shadow: 0 3px 12px rgba(23,43,45,0.10), 0 1px 4px rgba(23,43,45,0.06);
+    --light-surface: #F3DFAD;
+    --light-surface-secondary: #FDF3D6;
+    --light-surface-tertiary: #FFF0C5;
+    --light-primary: #FF8C52;
+    --light-primary-hover: #F0783D;
+    --light-primary-surface: #E2F4F2;
+    --light-success: #359FA0;
+    --light-error: #C94A38;
+    --light-warning: #D95D22;
     
-    /* Dark theme variables */
-    --dark-bg: #1e1e1e;
-    --dark-text: #e8eaed;
-    --dark-text-secondary: #9aa0a6;
-    --dark-text-tertiary: #dadce0;
-    --dark-border: rgba(255,255,255,0.03);
-    --dark-border-secondary: rgba(255,255,255,0.05);
-    --dark-border-tertiary: rgba(255,255,255,0.12);
-    --dark-shadow: 0 3px 12px rgba(0,0,0,0.25), 0 1px 4px rgba(0,0,0,0.15);
-    --dark-surface: #2d2d2d;
-    --dark-surface-secondary: #282828;
-    --dark-surface-tertiary: #1e1e1e;
-    --dark-primary: #8ab4f8;
-    --dark-primary-hover: #7ba9f0;
-    --dark-primary-surface: #174ea6;
-    --dark-success: #34a853;
-    --dark-error: #f28b82;
-    --dark-warning: #ffcb6b;
+    /* Dark theme variables — ArtCraft Deep Ink Console */
+    --dark-bg: #172B2D;
+    --dark-text: #D2E5E6;
+    --dark-text-secondary: #869998;
+    --dark-text-tertiary: #8AD6D1;
+    --dark-border: #2C4C4F;
+    --dark-border-secondary: #264144;
+    --dark-border-tertiary: #365B5E;
+    --dark-shadow: 0 4px 14px rgba(0,0,0,0.32), 0 1px 4px rgba(0,0,0,0.18);
+    --dark-surface: #1F373A;
+    --dark-surface-secondary: #1A3033;
+    --dark-surface-tertiary: #122224;
+    --dark-primary: #FF8C52;
+    --dark-primary-hover: #F0783D;
+    --dark-primary-surface: #1F373A;
+    --dark-success: #8AD6D1;
+    --dark-error: #E07A68;
+    --dark-warning: #FF8C52;
     
     /* Common variables */
     --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
@@ -888,8 +888,8 @@ const baseStyles = `
   .function-block:not(.theme-dark) .insert-result-button,
   .function-block:not(.theme-dark) .attach-file-button {
     background: var(--light-primary);
-    color: white;
-    background-image: linear-gradient(to bottom, var(--light-primary), var(--light-primary-hover));
+    color: #FFFDF5;
+    background-image: linear-gradient(to bottom, #FF8C52, #F0783D);
   }
   
   .function-block.theme-light .execute-button:hover,
@@ -899,7 +899,7 @@ const baseStyles = `
   .function-block:not(.theme-dark) .insert-result-button:hover,
   .function-block:not(.theme-dark) .attach-file-button:hover {
     background: var(--light-primary-hover);
-    background-image: linear-gradient(to bottom, var(--light-primary-hover), #1765cc);
+    background-image: linear-gradient(to bottom, #F0783D, #D95D22);
   }
   
   /* Consolidated primary button styles - dark theme */
@@ -907,15 +907,15 @@ const baseStyles = `
   .function-block.theme-dark .insert-result-button,
   .function-block.theme-dark .attach-file-button {
     background: var(--dark-primary);
-    color: var(--light-text);
-    background-image: linear-gradient(to bottom, var(--dark-primary), var(--dark-primary-hover));
+    color: #FFFDF5;
+    background-image: linear-gradient(to bottom, #FF8C52, #F0783D);
   }
   
   .function-block.theme-dark .execute-button:hover,
   .function-block.theme-dark .insert-result-button:hover,
   .function-block.theme-dark .attach-file-button:hover {
     background: var(--dark-primary-hover);
-    background-image: linear-gradient(to bottom, var(--dark-primary-hover), #6ca0e8);
+    background-image: linear-gradient(to bottom, #F0783D, #D95D22);
   }
   
   /* Optimized function results panel */

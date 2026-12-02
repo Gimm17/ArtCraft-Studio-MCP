@@ -24,6 +24,15 @@ import { telemetryStorage } from '@extension/storage';
 import { getBrowserTools, executeBrowserTool, listTabsRaw, readTabRaw } from './browser-tools';
 import { browserBridgeStorage } from '@extension/storage';
 import { initCaptureFlow, handleContentReady } from './browser-tools/capture';
+import {
+  updateStudioKnownTools,
+  getStudioPreviewState,
+  refreshStudioPreview,
+  getLiveDrawSettings,
+  saveLiveDrawSettings,
+  handleSplitWindow,
+  executeMcpToolWithLiveDraw,
+} from './artcraft-studio';
 
 // Import message types for type safety
 import type {
@@ -778,6 +787,48 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   /* ------------------------------------------------------------------ */
+  /* ArtCraft Studio Bridge (:3007) + Standalone Split View & Live Draw */
+  /* ------------------------------------------------------------------ */
+  if (message.type === 'artcraft:get-preview' || message.type === 'artcraft:refresh-preview') {
+    const isRefresh = message.type === 'artcraft:refresh-preview';
+    const windowId = sender.tab?.windowId;
+    (async () => {
+      try {
+        const data = isRefresh
+          ? await refreshStudioPreview(isConnected, windowId, (name, toolArgs) =>
+              callToolWithBackwardsCompatibility(getServerUrl(), name, toolArgs, 'studio'),
+            )
+          : await getStudioPreviewState(isConnected, windowId);
+        sendResponse({ success: true, data });
+      } catch {
+        sendResponse({ success: false, offline: true });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'artcraft:get-live-draw-settings') {
+    void getLiveDrawSettings()
+      .then(settings => sendResponse({ success: true, settings }))
+      .catch(() => sendResponse({ success: false }));
+    return true;
+  }
+
+  if (message.type === 'artcraft:set-live-draw-settings') {
+    void saveLiveDrawSettings(message.payload || {})
+      .then(settings => sendResponse({ success: true, settings }))
+      .catch(() => sendResponse({ success: false }));
+    return true;
+  }
+
+  if (message.type === 'artcraft:split-window') {
+    void handleSplitWindow(message.payload?.mode, message.payload?.screen, sender.tab)
+      .then(res => sendResponse(res))
+      .catch(err => sendResponse({ success: false, error: String(err) }));
+    return true;
+  }
+
+  /* ------------------------------------------------------------------ */
   /* MCP ContextBridge integration                                       */
   /* ------------------------------------------------------------------ */
   if (typeof message.type === 'string' && message.type.startsWith('mcp:')) {
@@ -839,7 +890,9 @@ async function handleMcpMessage(
             result = await executeBrowserTool(toolName, args || {}, sender);
           } else {
             logger.debug(`Calling tool: ${toolName} from adapter: ${adapterName || 'unknown'}`);
-            result = await callToolWithBackwardsCompatibility(getServerUrl(), toolName, args || {}, adapterName);
+            result = await executeMcpToolWithLiveDraw(toolName, args || {}, (n, a) =>
+              callToolWithBackwardsCompatibility(getServerUrl(), n, a, adapterName),
+            );
           }
           logger.debug(`Tool call completed: ${toolName}`);
         } catch (error) {
@@ -884,6 +937,7 @@ async function handleMcpMessage(
 
           // Use the helper function to normalize tools with proper schema handling
           mcpTools = normalizeTools(primitives);
+          updateStudioKnownTools(mcpTools);
           logger.debug(`Returning ${mcpTools.length} normalized tools to content script`);
         } catch (error) {
           logger.error('[Background] Error getting tools:', error);
@@ -1164,6 +1218,7 @@ function broadcastConnectionStatusToContentScripts(isConnected: boolean, error?:
  */
 async function broadcastToolsUpdateToContentScripts(mcpTools: any[]) {
   mcpToolCount = mcpTools.length;
+  updateStudioKnownTools(mcpTools);
   if (isConnected) void telemetry.toolsListed(connectionType, mcpTools.length);
   if (isConnected && pendingConnectReport) {
     pendingConnectReport = false;

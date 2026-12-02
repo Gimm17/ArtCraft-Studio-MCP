@@ -11,14 +11,14 @@ const Typography: React.FC<TypographyProps> = ({ variant, className, children })
   const baseStyles = 'font-inter';
 
   const variantStyles = {
-    h1: 'scroll-m-20 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50',
-    h2: 'scroll-m-20 text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50',
-    h3: 'scroll-m-20 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50',
-    h4: 'scroll-m-20 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50',
-    subtitle: 'text-sm font-medium text-slate-600 dark:text-slate-400',
-    body: 'text-sm text-slate-700 dark:text-slate-300',
-    small: 'text-xs text-slate-700 dark:text-slate-300',
-    caption: 'text-xs text-slate-500 dark:text-slate-500',
+    h1: 'scroll-m-20 text-2xl font-semibold tracking-tight text-[#172B2D]',
+    h2: 'scroll-m-20 text-xl font-semibold tracking-tight text-[#172B2D]',
+    h3: 'scroll-m-20 text-lg font-semibold tracking-tight text-[#172B2D]',
+    h4: 'scroll-m-20 text-base font-semibold tracking-tight text-[#172B2D]',
+    subtitle: 'text-sm font-medium text-[#3D5557]',
+    body: 'text-sm text-[#172B2D]',
+    small: 'text-xs text-[#3D5557]',
+    caption: 'text-xs text-[#546D6E]',
   };
 
   const Component =

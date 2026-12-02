@@ -1,6 +1,7 @@
 import { BaseAdapterPlugin } from './base.adapter';
 import type { AdapterCapability, PluginContext, ChipAnchors } from '../plugin-types';
 import { adapterConfigManager, type AdapterConfig } from './defaultConfigs';
+import { GEMINI_SUBMIT_SELECTORS } from './defaultConfigs/gemini.config';
 import { createLogger } from '@extension/shared/lib/logger';
 import { inputChips } from '../../services/input-chips';
 
@@ -33,7 +34,7 @@ export class GeminiAdapter extends BaseAdapterPlugin {
   // Legacy selectors as fallbacks (will be removed once config system is stable)
   private readonly fallbackSelectors = {
     CHAT_INPUT: 'div.ql-editor.textarea.new-input-ui p, .ql-editor p, div[contenteditable="true"]',
-    SUBMIT_BUTTON: 'button.mat-mdc-icon-button.send-button, button[aria-label*="Send"], button[data-testid="send-button"]',
+    SUBMIT_BUTTON: GEMINI_SUBMIT_SELECTORS,
     FILE_UPLOAD_BUTTON: 'button[aria-label="Add files"], button[aria-label*="attach"]',
     FILE_INPUT: 'input[type="file"]',
     MAIN_PANEL: '.chat-web, .main-content, .conversation-container',
@@ -63,6 +64,7 @@ export class GeminiAdapter extends BaseAdapterPlugin {
   
   // Styling state tracking
   private geminiStylesInjected: boolean = false;
+  private isSubmitting: boolean = false;
 
   constructor() {
     super();
@@ -216,32 +218,50 @@ export class GeminiAdapter extends BaseAdapterPlugin {
     }
 
     try {
-      // Store the original value
-      const originalValue = targetElement.textContent || '';
-
       // Focus the input element
-      targetElement.focus();
+      const editorEl = (targetElement.closest('.ql-editor') as HTMLElement | null) ?? targetElement;
+      const originalValue = (editorEl.textContent || '').trim();
+      const textToInsert = originalValue ? `\n${text}` : text;
 
-      // Insert the text by updating the content and dispatching appropriate events
-      // Append the text to the original value on a new line if there's existing content
-      const newContent = originalValue ? originalValue + '\n' + text : text;
-      targetElement.textContent = newContent;
+      editorEl.focus();
 
-      // Dispatch events to simulate user typing for better compatibility
-      targetElement.dispatchEvent(new Event('input', { bubbles: true }));
-      targetElement.dispatchEvent(new Event('change', { bubbles: true }));
-      targetElement.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }));
-      targetElement.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+      // Move caret to the end so Quill appends cleanly
+      const sel = window.getSelection();
+      if (sel) {
+        const range = document.createRange();
+        range.selectNodeContents(editorEl);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
+      // Sync with Quill's internal editor state via execCommand; fall back to textContent
+      let insertedViaExec = false;
+      try {
+        insertedViaExec = document.execCommand('insertText', false, textToInsert);
+      } catch {
+        insertedViaExec = false;
+      }
+
+      if (!insertedViaExec) {
+        targetElement.textContent = originalValue ? `${originalValue}\n${text}` : text;
+        targetElement.dispatchEvent(new Event('input', { bubbles: true }));
+        targetElement.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        editorEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      const newLength = (editorEl.textContent || '').length;
 
       // Emit success event to the new event system
       this.emitExecutionCompleted('insertText', { text }, {
         success: true,
         originalLength: originalValue.length,
         newLength: text.length,
-        totalLength: newContent.length
+        totalLength: newLength
       });
 
-      this.context.logger.debug(`Text inserted successfully. Original: ${originalValue.length}, Added: ${text.length}, Total: ${newContent.length}`);
+      this.context.logger.debug(`Text inserted successfully. Original: ${originalValue.length}, Added: ${text.length}, Total: ${newLength}`);
       return true;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
@@ -262,71 +282,202 @@ export class GeminiAdapter extends BaseAdapterPlugin {
       ?? input.closest('.input-area')
       ?? input.parentElement) as HTMLElement | null;
     if (!container) return null;
-    return { input, container, submitButtonSelector: this.getSelector('submitButton') };
+    return {
+      input,
+      container,
+      submitButtonSelector: [this.getSelector('submitButton'), GEMINI_SUBMIT_SELECTORS].filter(Boolean).join(', '),
+    };
+  }
+
+  private isExcludedSubmitButton(btn: HTMLButtonElement): boolean {
+    if (btn.hasAttribute('aria-haspopup') || btn.hasAttribute('aria-expanded')) {
+      return true;
+    }
+    if (btn.closest('bard-mode-switcher, [class*="model-picker"], [class*="mode-switcher"], .toolbox-drawer')) {
+      return true;
+    }
+    const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''} ${btn.textContent || ''}`.trim();
+    if (/stop|henti|mikrofon|microphone|\bmic\b|voice|rekam|upload|unggah|lampir|tambah|\badd\b|\bmcp\b|\bmodel\b|neon|hydrogen|carbon|potassium|flash|pro|tinggi|expand|perluas|fullscreen|periodic/i.test(label)) {
+      return true;
+    }
+    return false;
+  }
+
+  private isButtonVisibleAndEnabled(btn: HTMLButtonElement): boolean {
+    if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return false;
+    const rect = btn.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return false;
+    const style = window.getComputedStyle(btn);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  }
+
+  private isGeminiGenerating(): boolean {
+    const stopSelectors = [
+      'button[aria-label*="Stop" i]',
+      'button[aria-label*="Henti" i]',
+      'button:has(mat-icon[fonticon="stop"])',
+      'button:has(mat-icon[data-mat-icon-name="stop"])',
+    ];
+    for (const sel of stopSelectors) {
+      try {
+        for (const btn of Array.from(document.querySelectorAll<HTMLButtonElement>(sel))) {
+          const rect = btn.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0 && window.getComputedStyle(btn).display !== 'none') {
+            return true;
+          }
+        }
+      } catch {}
+    }
+    return false;
+  }
+
+  private getUserMessageCount(): number {
+    return document.querySelectorAll('user-query, .user-query-container, [data-role="user"]').length;
+  }
+
+  private findSubmitButtonSmart(): HTMLButtonElement | null {
+    const combinedSelectors = [this.getSelector('submitButton'), GEMINI_SUBMIT_SELECTORS]
+      .join(',')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const seen = new Set<string>();
+    for (const selector of combinedSelectors) {
+      if (seen.has(selector)) continue;
+      seen.add(selector);
+      try {
+        const candidates = document.querySelectorAll<HTMLButtonElement>(selector);
+        for (const btn of Array.from(candidates)) {
+          if (!this.isExcludedSubmitButton(btn) && this.isButtonVisibleAndEnabled(btn)) {
+            return btn;
+          }
+        }
+      } catch {
+        // Ignore unsupported pseudo-selectors gracefully
+      }
+    }
+
+    return null;
+  }
+
+  private getActiveEditorText(): string {
+    const editor = document.querySelector('div.ql-editor, div[contenteditable="true"]') as HTMLElement | null;
+    return (editor?.textContent || '').trim();
+  }
+
+  private clearResidualEditorContent(): void {
+    const editor = document.querySelector('div.ql-editor, div[contenteditable="true"]') as HTMLElement | null;
+    if (!editor) return;
+    if ((editor.textContent || '').includes('<function_result')) {
+      editor.innerHTML = '<p><br></p>';
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+      editor.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
 
   /**
    * Submit the current text in the Gemini chat input
-   * Enhanced with multiple selector fallbacks and better error handling
+   * Enhanced with Indonesian/2026 selector fallbacks, enabled polling, and Enter key fallback
    */
   async submitForm(options?: { formElement?: HTMLFormElement }): Promise<boolean> {
-    await inputChips.flushBeforeSubmit(this);
-
-    this.context.logger.debug('Attempting to submit Gemini chat input');
-
-    let submitButton: HTMLButtonElement | null = null;
-
-    // Try multiple selectors for better compatibility
-    const selectors = this.getSelector('submitButton').split(', ');
-    for (const selector of selectors) {
-      submitButton = document.querySelector(selector.trim()) as HTMLButtonElement;
-      if (submitButton) {
-        this.context.logger.debug(`Found submit button using selector: ${selector.trim()}`);
-        break;
-      }
-    }
-
-    if (!submitButton) {
-      this.context.logger.error('Could not find Gemini submit button');
-      this.emitExecutionFailed('submitForm', 'Submit button not found');
+    if (this.isSubmitting) {
+      this.context.logger.debug('Submit already in progress, skipping duplicate call');
       return false;
     }
 
+    this.isSubmitting = true;
     try {
-      // Check if the button is disabled
-      if (submitButton.disabled) {
-        this.context.logger.warn('Gemini submit button is disabled');
-        this.emitExecutionFailed('submitForm', 'Submit button is disabled');
-        return false;
+      await inputChips.flushBeforeSubmit(this);
+
+      this.context.logger.debug('Attempting to submit Gemini chat input');
+
+      // Wait briefly if Gemini is still finishing a response
+      for (let w = 0; w < 20 && this.isGeminiGenerating(); w++) {
+        await new Promise(resolve => setTimeout(resolve, 200));
       }
 
-      // Check if the button is visible and clickable
-      const rect = submitButton.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) {
-        this.context.logger.warn('Gemini submit button is not visible');
-        this.emitExecutionFailed('submitForm', 'Submit button is not visible');
-        return false;
+      let submitButton: HTMLButtonElement | null = null;
+      for (let attempt = 0; attempt < 15; attempt++) {
+        submitButton = this.findSubmitButtonSmart();
+        if (submitButton) break;
+        await new Promise(resolve => setTimeout(resolve, 100));
       }
 
-      // Click the submit button to send the message
-      submitButton.click();
+      const beforeUserCount = this.getUserMessageCount();
 
-      // Emit success event to the new event system
-      this.emitExecutionCompleted('submitForm', {
-        formElement: options?.formElement?.tagName || 'unknown'
-      }, {
-        success: true,
-        method: 'submitButton.click',
-        buttonSelector: selectors.find(s => document.querySelector(s.trim()) === submitButton)
-      });
+      if (submitButton) {
+        submitButton.click();
 
-      this.context.logger.debug('Gemini chat input submitted successfully');
-      return true;
+        let confirmed = false;
+        for (let check = 0; check < 9; check++) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+          const afterText = this.getActiveEditorText();
+          if (
+            afterText.length === 0 ||
+            this.isGeminiGenerating() ||
+            this.getUserMessageCount() > beforeUserCount
+          ) {
+            confirmed = true;
+            break;
+          }
+        }
+
+        if (confirmed) {
+          this.clearResidualEditorContent();
+          this.emitExecutionCompleted(
+            'submitForm',
+            { formElement: options?.formElement?.tagName || 'unknown' },
+            { success: true, method: 'smartButton.click' },
+          );
+          return true;
+        }
+      }
+
+      // Keyboard Enter fallback on .ql-editor
+      const editor = document.querySelector('div.ql-editor, div[contenteditable="true"]') as HTMLElement | null;
+      if (editor && this.getActiveEditorText().length > 0) {
+        editor.focus();
+        const enterInit: KeyboardEventInit = {
+          key: 'Enter',
+          code: 'Enter',
+          keyCode: 13,
+          which: 13,
+          bubbles: true,
+          cancelable: true,
+        };
+        editor.dispatchEvent(new KeyboardEvent('keydown', enterInit));
+        editor.dispatchEvent(new KeyboardEvent('keypress', enterInit));
+        editor.dispatchEvent(new KeyboardEvent('keyup', enterInit));
+
+        for (let check = 0; check < 8; check++) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+          if (
+            this.getActiveEditorText().length === 0 ||
+            this.isGeminiGenerating() ||
+            this.getUserMessageCount() > beforeUserCount
+          ) {
+            this.clearResidualEditorContent();
+            this.emitExecutionCompleted(
+              'submitForm',
+              { formElement: options?.formElement?.tagName || 'unknown' },
+              { success: true, method: submitButton ? 'buttonClick+enterFallback' : 'enterFallback' },
+            );
+            return true;
+          }
+        }
+      }
+
+      this.context.logger.error('Could not find enabled Gemini submit button or submit via Enter');
+      this.emitExecutionFailed('submitForm', 'Submit button not found or disabled');
+      return false;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       this.context.logger.error(`Error submitting Gemini chat input: ${errorMessage}`);
       this.emitExecutionFailed('submitForm', errorMessage);
       return false;
+    } finally {
+      this.isSubmitting = false;
     }
   }
 

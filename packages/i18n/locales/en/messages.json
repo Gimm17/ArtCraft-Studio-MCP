@@ -1,11 +1,11 @@
 {
   "extensionDescription": {
     "description": "Extension description",
-    "message": "Chrome extension boilerplate developed with Vite, React and Typescript"
+    "message": "ArtCraft Studio MCP Bridge for AI web chats with live FigCraft canvas sync."
   },
   "extensionName": {
     "description": "Extension name",
-    "message": "Chrome extension boilerplate"
+    "message": "ArtCraft Studio — MCP Bridge"
   },
   "toggleTheme": {
     "message": "Toggle theme"

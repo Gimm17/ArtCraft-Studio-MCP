@@ -1,345 +1,213 @@
-
 <div align="center">
-   <!-- <img src="chrome-extension/public/icon-34.png" alt="MCP SuperAssistant Logo" width="100" height="100"> -->
-   <h1>MCP SuperAssistant Chrome Extension</h1>
+  <img src="chrome-extension/public/icon-128.png" alt="ArtCraft Studio Logo" width="88" height="88" />
+  <h1>ArtCraft Studio — MCP Bridge</h1>
+  <p>
+    <strong>Warm Compact Studio Edition (v2.8.0)</strong><br />
+    Bring local Model Context Protocol (MCP) tools, <strong>1-Click Split View</strong>, <strong>Standalone Live Draw</strong>, and <strong>Live Visual Previews</strong> directly into Gemini Web, ChatGPT, Claude, Perplexity, Grok, and 10+ AI chats.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Version-2.8.0-FF8C52?style=for-the-badge" alt="Version 2.8.0" />
+    <img src="https://img.shields.io/badge/Manifest-V3-359FA0?style=for-the-badge" alt="Manifest V3" />
+    <img src="https://img.shields.io/badge/UI-Warm%20Compact%20Studio-F2DEAA?style=for-the-badge&labelColor=172B2D" alt="Warm Compact Studio" />
+    <img src="https://img.shields.io/badge/License-MIT-287C7D?style=for-the-badge" alt="MIT License" />
+    <a href="https://github.com/srbhptl39/MCP-SuperAssistant">
+      <img src="https://img.shields.io/badge/Forked%20From-MCP--SuperAssistant-172B2D?style=for-the-badge&logo=github" alt="Forked from MCP-SuperAssistant" />
+    </a>
+  </p>
+
+  <p>
+    <a href="#-screenshots">Screenshots</a> •
+    <a href="#-why-this-fork">Why This Fork</a> •
+    <a href="#-standalone-quick-start-no-exe-required">Standalone Setup</a> •
+    <a href="#-split-view--live-draw">Split View &amp; Live Draw</a> •
+    <a href="#-supported-ai-platforms">Supported Sites</a> •
+    <a href="#-attribution--license">Attribution</a>
+  </p>
 </div>
 
-<p align="center">
-Brings MCP to ChatGPT, Perplexity, Grok, Gemini, Google AI Studio, OpenRouter, Kimi, Github Copilot, Mistral and more...
-</p>
+---
 
-<p align="center">
-   <a href="https://mcpsuperassistant.ai/" target="_blank"><strong>🌐 Visit Official Website</strong></a>
-</p>
+> **Fork Notice:** This repository is a customized fork of [**srbhptl39/MCP-SuperAssistant**](https://github.com/srbhptl39/MCP-SuperAssistant) (MIT License). It preserves full universal MCP client compatibility while introducing a custom **Warm Compact Studio** design system, **1-Click Chrome Split View**, a **Built-in Standalone Live Draw Engine**, **Universal Visual MCP Previews**, and **Gemini Web 2026 automation fixes**.
+>
+> You **do not** need the ArtCraft AI Hub desktop app (`.exe`) to use this extension — all core MCP, Split View, Live Draw, and Visual Preview features run standalone using any standard Node.js MCP proxy.
 
-<!-- ![MCP SuperAssistant](chrome-extension/public/Cover3.jpg) -->
-<div align="center">
- <img src="chrome-extension/public/Cover5.jpg" alt="MCP SuperAssistant Cover" width="800">
-</div>
+---
 
-<div align="center">
-   
-   ![Latest Release](https://img.shields.io/github/v/release/srbhptl39/MCP-SuperAssistant?style=flat-square&label=Latest%20Release&color=brightgreen)
-   ![GitHub Stars](https://img.shields.io/github/stars/srbhptl39/MCP-SuperAssistant?style=flat-square&label=Stars)
-   ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
-   ![Chrome Users](https://img.shields.io/chrome-web-store/users/kngiafgkdnlkgmefdafaibkibegkcaef?style=flat-square&label=Chrome%20Users)
-   ![Firefox Users](https://img.shields.io/amo/users/mcp-superassistant?style=flat-square&label=Firefox%20Users)
-   ![Build Status](https://img.shields.io/badge/Status-Active-success?style=flat-square)
+## 📸 Screenshots
 
-</div>
+<table>
+  <tr>
+    <td width="44%" align="center" valign="top">
+      <strong>Warm Compact Studio Sidebar</strong><br />
+      <sub>Live Status • 1-Click Split View • Live Draw Speed Controls • Deep Ink Canvas Preview • Grouped Tool Search</sub>
+      <br /><br />
+      <img src="assets/screenshots/sidebar-studio.png" alt="ArtCraft Studio Sidebar with Split View, Live Draw, and Canvas Preview" width="320" />
+    </td>
+    <td width="56%" align="center" valign="top">
+      <strong>Inline Composer Popover &amp; Console</strong><br />
+      <sub>Auto Insert / Auto Submit / Auto Execute Toggles • Browser Tab Picker • Deep Ink Instructions Viewer</sub>
+      <br /><br />
+      <img src="assets/screenshots/popover-instructions.png" alt="ArtCraft Studio Inline Popover with Warm Rail and Deep Ink Instructions" width="520" />
+    </td>
+  </tr>
+</table>
 
-## Installation
+---
 
-<div align="center" style="display: flex; justify-content: center; gap: 20px; align-items: center;">
-   <a href="https://chromewebstore.google.com/detail/mcp-superassistant/kngiafgkdnlkgmefdafaibkibegkcaef?hl=en"><img src="https://developer.chrome.com/static/docs/webstore/branding/image/HRs9MPufa1J1h5glNhut.png" alt="Chrome Web Store" width="200" height="auto" style="vertical-align: middle;" /></a>
-   <a href="https://addons.mozilla.org/en-US/firefox/addon/mcp-superassistant/"><img src="https://blog.mozilla.org/addons/files/2015/11/get-the-addon.png" alt="Firefox Add-ons" width="200" height="auto" style="vertical-align: middle;" /></a>
-</div>
+## ✨ Why This Fork?
 
-<br>
+| Capability | Upstream `MCP-SuperAssistant` | `ArtCraft Studio — MCP Bridge` (`v2.8.0`) |
+| :--- | :--- | :--- |
+| **Visual System** | Default Tailwind light/dark slate UI | Custom **Warm Compact Studio** (`#FFF0C5` / `#FFF8E6` / `#FF8C52` / `#359FA0` / `#172B2D`) consistent across light &amp; dark AI host sites |
+| **Window Split View** | Not available | **Built-in `chrome.windows` Split Manager**: `42% Left` Studio, `50/50 Dual` Tab Split, &amp; `Restore` |
+| **Live Draw Engine** | Single-shot tool execution | **Built-in Progressive Batch Engine** (`0ms` Instant / `50ms` Live / `110ms` Cinematic + `Auto Zoom Fit`) |
+| **Visual Canvas Preview** | Text-only tool results | **Universal Visual Capture** automatically renders screenshots/images from FigCraft, Playwright, or any image-returning MCP tool into the sidebar |
+| **Gemini Web 2026 Fixes** | Standard submission | Quill-safe `execCommand` insertion, Periodic Table misclick prevention, residual `&lt;function_result&gt;` cleanup, &amp; **6-Turn Auto-Pilot Loop Guard** |
+| **FigCraft Fast-Track** | Generic schema discovery | Optional **Pre-baked FigCraft Compact Schema &amp; Anti-Slop Rules** (auto-activates only when `figcraft` tools are present) |
 
-## Overview
+---
 
-MCP SuperAssistant is a Chrome and Firefox extension that brings Model Context Protocol (MCP) tools to the AI chat sites you already use, such as ChatGPT, Claude, Gemini, Perplexity and Grok. Tool calls written by the AI show up as compact cards you can run with one click, and the results go back into the conversation.
+## 🚀 Standalone Quick Start (No `.exe` Required)
 
-## Currently Supported Platforms
-
-- [ChatGPT](https://chatgpt.com/) (signed in or signed out)
-- [Claude](https://claude.ai/)
-- [Google Gemini](https://gemini.google.com/)
-- [Perplexity](https://perplexity.ai/)
-- [Grok](https://grok.com/) and [Grok on X](https://x.com/i/grok)
-- [Google AI Studio](https://aistudio.google.com/)
-- [OpenRouter Chat](https://openrouter.ai/chat)
-- [DeepSeek](https://chat.deepseek.com/)
-- [T3 Chat](https://t3.chat/)
-- [GitHub Copilot](https://github.com/copilot)
-- [Mistral AI](https://chat.mistral.ai/)
-- [Kimi](https://kimi.com/) ([kimi.ai](https://www.kimi.ai/))
-- [Qwen Chat](https://chat.qwen.ai/)
-- [Z Chat](https://chat.z.ai/)
-
-
-## Demo Video
-
-Kimi.com
-
-[![MCP SuperAssistant Demo](https://img.youtube.com/vi/jnBPh2jzunM/0.jpg)](https://www.youtube.com/watch?v=jnBPh2jzunM)
-
-ChatGPT
-
-[![MCP SuperAssistant Demo](https://img.youtube.com/vi/PY0SKjtmy4E/0.jpg)](https://www.youtube.com/watch?v=PY0SKjtmy4E)
-
-Watch the demo to see MCP SuperAssistant in action!
-
-[MCP SuperAssistant Demo Playlist](https://www.youtube.com/playlist?list=PLOK1DBnkeaJFzxC4M-z7TU7_j04SShX_w)
-
-## Setup Tutorial
-
-[![Setup Tutorial](https://img.youtube.com/vi/h9f_GX1Ef20/0.jpg)](https://www.youtube.com/watch?v=h9f_GX1Ef20&pp=ygUTbWNwIHN1cGVyIGFzc2lzdGFudA%3D%3D)
-
-**New to MCP SuperAssistant?** Watch this complete setup guide to get started in minutes!
-
-[View Setup Tutorial](https://www.youtube.com/watch?v=h9f_GX1Ef20&pp=ygUTbWNwIHN1cGVyIGFzc2lzdGFudA%3D%3D)
-
-## What is MCP?
-
-The Model Context Protocol (MCP) is an open standard developed by Anthropic that connects AI assistants to systems where data actually lives, including content repositories, business tools, and development environments. It serves as a universal protocol that enables AI systems to securely and dynamically interact with data sources in real time.
-
-## Key Features
-
-- **Multiple AI Platform Support**: Works with every site in the list above, in Chrome and Firefox
-- **Compact tool cards**: Each tool call renders as one quiet row (name, description, Run). Parameters, the raw call, run history and results stay folded until you open them
-- **Instruction chips**: The MCP instructions sit in a small chip in the chat bar instead of filling your message; your own text stays readable in the sent message
-- **Flicker-free rendering**: Cards replace the raw tool-call text before the page paints, so reloading a chat shows no raw JSON
-- **Tool Execution**: Execute MCP tools with a single click
-- **Tool Result Integration**: Seamlessly insert tool execution results back into the AI conversation
-- **Tab & page context**: Attach open tabs or capture the current page into the chat (optional; asks for browser access in a small window first)
-- **Browser tools** (optional): Let the AI read and, if you allow it, control your tabs, with a block list for sensitive sites
-- **Auto-Execute Mode**: Automatically execute detected tools
-- **Auto-Submit Mode**: Automatically submit chat input after result insertion
-- **Push Content Mode**: Option to push page content instead of overlaying
-- **Preferences Persistence**: Remembers sidebar position, size, and settings
-- **Dark/Light Mode Support**: Adapts to the AI platform's theme
-
-```mermaid
-flowchart TD
-    A[AI Chat Interface] -->|Generate| B[Tool Calls]
-    B -->|Detect| C[Extension Detects Tool Calls]
-    C -->|Send via SSE| D[MCP Local Proxy Server]
-    D -->|Forward| E[Actual MCP Server]
-    E -->|Return Results| D
-    D -->|Return Results| C
-    C -->|Insert| F[Add Results Back to Chat]
-```
-
-### Connecting to Local Proxy Server
-
-To connect the Chrome extension to a local server for proxying connections:
-
-#### Run MCP SuperAssistant Proxy via npx:
-
-1. Create a `config.json` file with your MCP server details. For example, to use the [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP):
-
-
-   **Example config.json:**
-   ```json
-   {
-     "mcpServers": {
-       "desktop-commander": {
-         "command": "npx",
-         "args": [
-           "-y",
-           "@wonderwhy-er/desktop-commander"
-         ]
-       }
-     }
-   }
-   ```
-   config.json also support other MCP server configurations like remote MCP server URLs.
-   Try composio mcp, zappier mcp, or smithery or any other remote MCP server.
-
-   **Or use existing config file location from Cursor or other tools:**
-   ```
-   macOS: ~/Library/Application Support/Claude/claude_desktop_config.json
-   Windows: %APPDATA%\Claude\claude_desktop_config.json
-   ```
-
-2. Start the MCP SuperAssistant Proxy server using one of the following commands:
-
-   ```bash
-   npx -y @srbhptl39/mcp-superassistant-proxy@latest --config ./config.json --outputTransport sse
-   ```
-   or 
-   ```bash
-   npx -y @srbhptl39/mcp-superassistant-proxy --config ./config.json --outputTransport streamableHttp
-   ```
-   or
-   ```bash
-   npx -y @srbhptl39/mcp-superassistant-proxy --config ./config.json --outputTransport ws
-   ```
-
-   **View all available options:**
-   ```bash
-   npx -y @srbhptl39/mcp-superassistant-proxy@latest --help
-   ```
-   
-   This is useful for:
-   - Proxying remote MCP servers
-   - Adding CORS support to remote servers
-   - Providing health endpoints for monitoring
-
-#### Connection Steps:
-
-1. Start the proxy server using one of the commands above
-2. Open the MCP SuperAssistant sidebar in one of the supported AI platforms, this should show the sidebar UI
-3. Click on the server status indicator (usually showing as "Disconnected")
-4. Enter the local server URL (default: `http://localhost:3006/sse`)
-   URL format depends on the --outputTransport method used:
-   - For SSE: `http://localhost:3006/sse`
-   - For Streamable HTTP: `http://localhost:3006/mcp`
-   - For WebSocket: `ws://localhost:3006/message`
-   - Choose the appropriate transport method (SSE or Streamable HTTP or WebSocket) 
-   - You can add any remote MCP server URL here as well, if it supports CORS or is proxied via this local proxy server. Try [Composio mcp](https://mcp.composio.dev/), [Zappier mcp](https://zapier.com/mcp), or [smithery](https://smithery.ai/) or any other remote MCP server.
-5. Click "Connect" to establish the connection
-6. The status indicator should change to "Connected" if successful
-
-## Usage
-Example Workflow:
-1. Navigate to a supported AI platform example chatgpt.
-2. The MCP SuperAssistant sidebar will appear on the right side of the page
-3. Configure your MCP Tools to enable and disable the tools you want to use.
-4. In the message prompt area, hover the 'MCP' button to see the available tools and their descriptions.
-5. MCP SuperAssistant requires to add an MCP working instructions prompt to the chat, to give details of its new capabilities and how to use the tools. Use the 'Insert' or attach button to add the instructions prompt. It appears as a small "MCP Instructions" chip in the chat bar and is sent along with your next message.
-6. Once the instructions prompt is added, Now you can ask it to read files or any related MCP tool operations.
-7. When AI wants to use any tool it will show a compact tool call card with the tool name; open it with the chevron to see the parameters.
-8. User can manually execute the tool call by clicking on the "RUN" button on the tool call card, or if Auto-Execute mode is enabled, it will execute automatically.
-9. Automation can be achieved by enabling Auto-Execute and Auto-Submit modes, by clicking on the 'MCP' button and configuring the Auto modes.
-
-
-## Tips & Tricks
-
-1. **Turn off search mode** (chatgpt, perplexity) in AI chat interfaces for better tool call prompt experience and to prevent MCP SuperAssistant from getting derail.
-2. **Turn on Reasoning mode** (chatgpt, perplexity, grok) in AI chat interfaces, which will help the AI to understand the context better and generate the correct tool calls.
-3. Use newer high-end models as they are better at understanding the context and generating the correct tool calls.
-4. Copy the MCP instructions prompt and paste it in the AI chat system prompt (Google AI Studio).
-5. Mention the specific tools you want to use in your conversation.
-6. Use the MCP Auto toggles to control the tool execution.
-
-## Common Issues with MCP SuperAssistant
-
-This page covers the most common issues users encounter with MCP SuperAssistant and provides solutions to resolve them.
-
-### 1. Extension Not Detecting Tool Calls
-
-- Make sure the extension is enabled in your browser.
-- Make sure the **mcp prompt instructions are properly attached or inserted** in the chat, before starting any chat.
-- Check that your AI platform supports tool calls and that the feature is enabled.
-- Refresh the page or restart your browser if the issue persists.
-
-### 2. Tool Execution Fails
-
-- Ensure your proxy server is running and the URL is correct in the sidebar server settings.
-- check your config.json file for any errors or formatting issues.
-- Check your network connectivity and firewall settings.
-
-### 3. Connection Issues
-
-- Ensure that your MCP server is running and accessible.
-- Check the server URL in the extension settings.
-- First start the npx mcp-SuperAssistant-proxy server and then reload/restart the extension from chrome://extensions/ page.
-- Check the proxy server logs for any errors or issues.
-- Ensure that your firewall or antivirus software is not blocking the connection.
-- Make sure the server shows the proper connected status and exposes the `/sse` endpoint.
-
-### 4. Incorrect tool call format 
-
-- There are times model does not generate correct tool call format as requested, this makes the tool detection to fail.
-In such cases, use better models which are meant for tool calling or have better tool calling capabilities.
-- Use the custom instructions prompt, which can be found in the MCP SuperAssistant sidebar.
-- Ask explicitily to use the tools by mentioning them in the prompt.
-- This Below is an example of correct MCP function call format, which is rendered by MCP SuperAssistant extension:
-
-```
-```jsonl
-{"type": "function_call_start", "name": "function_name", "call_id": 1}
-{"type": "description", "text": "Short 1 line of what this function does"}
-{"type": "parameter", "key": "parameter_1", "value": "value_1"}
-{"type": "parameter", "key": "parameter_2", "value": "value_2"}
-{"type": "function_call_end", "call_id": 1}
-```
-```
-
-### Manual Installation (Development)
-
-#### Release Version
-1. Download the latest release from [Releases](https://github.com/srbhptl39/MCP-SuperAssistant/releases)
-2. Unzip the downloaded file
-3. Navigate to `chrome://extensions/` in Chrome
-4. Enable "Developer mode"
-5. Click "Load unpacked" and select the unzipped directory
-6. Follow [Connecting to Local Proxy Server](#connecting-to-local-proxy-server) to connect to your MCP server
-
-## Development
+You can run **ArtCraft Studio — MCP Bridge** completely standalone on **Windows, macOS, or Linux** with any standard MCP server (Playwright, Filesystem, GitHub, Brave Search, Memory, Notion, Postgres, FigCraft, etc.).
 
 ### Prerequisites
 
-- Node.js 22.12+
-- pnpm 9.15.1 (`corepack enable`)
+- **Node.js `>= 22.12.0`**
+- **`pnpm`** (`npm install -g pnpm`)
+- A Chromium-based browser (**Chrome**, **Edge**, **Brave**, or **Arc**)
 
-### Setup
+### Step 1 — Clone &amp; Build the Extension
 
 ```bash
-# Install dependencies
+git clone https://github.com/Gimm17/ArtCraft-Studio-MCP.git
+cd ArtCraft-Studio-MCP
 pnpm install
-
-# Start development server
-pnpm dev
-
-# Build for production
-pnpm build
-
-# Create zip package for distribution
-pnpm zip
-
-# Firefox build and package
-pnpm build:firefox
-pnpm zip:firefox
 ```
 
-Settings (MCP server, browser access, page capture and usage statistics) live on the extension's options page.
+Copy the example environment file (or create `.env`) and ensure production bundling is enabled:
 
-Usage statistics are sent only when `CEB_POSTHOG_KEY` (PostHog) and/or `CEB_GA_MEASUREMENT_ID` + `CEB_GA_API_SECRET` (Google Analytics 4) are set in `.env`, so local builds and forks send nothing by default. Unpacked installs also stay silent unless you run `chrome.storage.local.set({ telemetryDebug: true })` in the service worker console.
+```bash
+cp .example.env .env
+```
 
-## Privacy
+Make sure `.env` contains:
 
-**Usage statistics.** MCP SuperAssistant sends anonymous usage statistics to PostHog (EU region) and/or Google Analytics 4, depending on the release. Each install has a random id that is not linked to you, your accounts or your device. We send: the extension version, browser and operating system; which supported AI site was used; daily counts of feature use (tool runs, auto-execute, browser tools, tab attach, page capture, input chips, sidebar); whether the local MCP proxy connected; and coded error types. We never send chat content, page content, URLs, page titles, tool names, tool arguments or results. PostHog events are sent with IP-based geolocation disabled. You can turn this off in the extension's options under "Usage statistics". Firefox users can also turn it off under Permissions and data in about:addons.
+```env
+CLI_CEB_DEV=false
+CLI_CEB_FIREFOX=false
+```
 
-**Remote configuration.** The extension fetches feature flags and notices from Firebase Remote Config, which uses its own random installation id to do so.
+Build the production extension into `dist/`:
 
-## Contributing
+```bash
+pnpm base-build
+```
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+> **Windows Note:** Always run `pnpm base-build` directly instead of `pnpm build` (the bash helper script in `bash-scripts/` is for POSIX shells).
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+### Step 2 — Load Unpacked in Chrome
 
-## Author
+1. Open `chrome://extensions` in Chrome.
+2. Enable **Developer mode** (top-right toggle).
+3. Click **Load unpacked** and select the generated **`dist/`** folder inside `ArtCraft-Studio-MCP`.
+4. Open [Gemini](https://gemini.google.com/) (or any supported AI chat site) and refresh (`F5`).
 
-### [Saurabh Patel](https://github.com/srbhptl39)
+### Step 3 — Start a Local MCP Proxy (Standalone)
 
-## Sponsor & Support
+Because browser extensions cannot spawn local stdio processes directly, start the lightweight local MCP SSE proxy (`@srbhptl39/mcp-superassistant-proxy`) in any terminal:
 
-This project is developed entirely in my spare time, driven by a passion for AI and the Model Context Protocol (MCP). As a full-time professional, balancing work commitments with open-source development makes it challenging to contribute regularly and maintain the pace of updates.
+1. Create a `mcp-config.json` file with any MCP servers you want to use:
 
-Your support helps me dedicate more time to:
-- 🐛 Fixing bugs and addressing issues
-- ✨ Adding new features and platform support
-- 📚 Improving documentation and tutorials
-- 🔄 Keeping dependencies up-to-date
-- 💬 Responding to community requests
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    }
+  }
+}
+```
 
-**Support this project:**
-- ⭐ Star the repository to show your appreciation
-- 💖 [Sponsor on GitHub](https://github.com/sponsors/srbhptl39) to help sustain development
-- 🐦 Follow me on [Twitter](https://twitter.com/srbhptl39) (@srbhptl39) for updates
-- 📧 For private support or custom implementations, reach out via [Twitter](https://twitter.com/srbhptl39)
+2. Launch the SSE bridge on port `3006`:
 
-Every contribution, big or small, helps keep this project alive and thriving! 🙏
+```bash
+npx -y @srbhptl39/mcp-superassistant-proxy@latest --config ./mcp-config.json --outputTransport sse --port 3006
+```
 
-## License
+3. In the **ArtCraft Studio** sidebar:
+   - Keep **Connection Type** set to `Server-Sent Events (SSE)`.
+   - Keep **Bridge Server URI** set to `http://localhost:3006/sse`.
+   - Click the **Reconnect (`⟳`)** button — status will switch to **`Connected · N tools`**.
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+---
 
-## Acknowledgments
+## 🧩 Split View &amp; Live Draw
 
-- Inspired by the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) by Anthropic
-- Thanks to [Cline](https://github.com/cline/cline) for idea inspiration
-- Built with [Chrome Extension Boilerplate with React + Vite](https://github.com/Jonghakseo/chrome-extension-boilerplate-react-vite)
+Both flagship studio tools work **out-of-the-box in Standalone Mode** and automatically upgrade to **Bridge Mode (`:3007`)** if an ArtCraft companion proxy is detected:
 
+### 1-Click Split View
+- **Header Toggle (`◫`)**: Quickly snaps Chrome to **`42% Left`** so your AI chat sits cleanly alongside an editor, design canvas, or docs — click again to **`Restore`** previous window bounds.
+- **Studio Control Strip**:
+  - `42% Left` — Studio layout (42% Chrome width, left-docked).
+  - `50/50 Dual` — Splits Chrome into two equal `50/50` side-by-side windows (automatically moving a second open tab to the right window, or opening a right-side companion window).
+  - `Restore` — Restores your original window size &amp; position.
 
-## Star History
+### Standalone Live Draw &amp; Universal Visual Preview
+- **Speed Presets (`0ms` / `50ms` / `110ms`)**: Controls progressive step-by-step execution cadence for multi-step `batch` commands.
+- **`Zoom`**: Enables automatic `view.zoomFit` framing on visual canvas creations.
+- **`Preview`**: Enables automatic screenshot capture during/after visual MCP calls and displays returned images (base64 PNG/image MCP responses) directly inside the **Deep Ink `#172B2D`** preview viewport. Click the preview image to expand/collapse (`175px` ↔ `340px`).
+- **Auto-Pilot Loop Guard (`6 turns`)**: Prevents runaway infinite tool loops during `Auto Submit` + `Auto Execute` sessions, with a 1-click **`Reset`** counter.
 
-[![Star History Chart](https://api.star-history.com/svg?repos=srbhptl39/MCP-SuperAssistant&type=Date)](https://www.star-history.com/#srbhptl39/MCP-SuperAssistant&Date)
+---
+
+## 🌐 Supported AI Platforms
+
+- [Google Gemini](https://gemini.google.com/) *(Optimized: Auto-Submit, Quill-safe insertion, Anti-Misclick)*
+- [ChatGPT](https://chatgpt.com/)
+- [Claude](https://claude.ai/)
+- [Google AI Studio](https://aistudio.google.com/)
+- [Perplexity](https://www.perplexity.ai/)
+- [Grok](https://grok.com/) &amp; [Grok on X](https://x.com/i/grok)
+- [OpenRouter Chat](https://openrouter.ai/)
+- [DeepSeek](https://chat.deepseek.com/)
+- [Mistral AI](https://chat.mistral.ai/)
+- [GitHub Copilot](https://github.com/copilot)
+- [Kimi](https://kimi.com/)
+- [Qwen Chat](https://chat.qwen.ai/)
+- [T3 Chat](https://t3.chat/) &amp; [Z Chat](https://chat.z.ai/)
+
+---
+
+## 🎨 Warm Compact Studio Palette
+
+| Token | Hex | Role |
+| :--- | :--- | :--- |
+| **Warm Canvas** | `#FFF0C5` | Sidebar &amp; popover primary canvas |
+| **Card Surface** | `#FFF8E6` | Cards, inputs, control chips |
+| **Header / Rail** | `#F2DEAA` / `#F5E2B2` | Top bar, tab bar, minimized rail |
+| **Coral Primary CTA** | `#FF8C52` | Primary actions, active draw speed, `AC` emblem |
+| **Teal Active** | `#359FA0` | Active toggles, split active pills, live indicators |
+| **Deep Ink Console** | `#172B2D` | Code/instructions viewer &amp; live canvas viewport |
+
+---
+
+## 🛠️ Troubleshooting
+
+- **`pnpm build` fails with a bash error on Windows:** Use `pnpm base-build` with `CLI_CEB_DEV=false` inside `.env`.
+- **Sidebar shows `Disconnected`:** Ensure your local MCP proxy (`--port 3006`) is running and reachable at `http://localhost:3006/sse`, then click **Reconnect**.
+- **After rebuilding, changes don't appear in Chrome:** Click **Reload (`⟳`)** on the extension card at `chrome://extensions`, then refresh (`F5`) your open AI chat tab.
+
+---
+
+## 📄 Attribution &amp; License
+
+- **License:** [MIT License](LICENSE)
+- **Upstream Project:** Forked from [**srbhptl39/MCP-SuperAssistant**](https://github.com/srbhptl39/MCP-SuperAssistant) by `@srbhptl39`.
+- **Rebrand &amp; Studio Enhancements:** Built by [**Gimm17**](https://github.com/Gimm17) for the **ArtCraft Studio** workflow.

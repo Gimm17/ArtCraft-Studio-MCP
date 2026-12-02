@@ -531,51 +531,42 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
 
   // Determine status color and icon
   const getStatusInfo = () => {
-    // Define base colors, assuming dark mode variants are handled by Tailwind prefixes
-    const baseColors = {
-      emerald: { text: 'text-emerald-500', bg: 'bg-emerald-100', darkBg: 'dark:bg-emerald-900/20' },
-      amber: { text: 'text-amber-500', bg: 'bg-amber-100', darkBg: 'dark:bg-amber-900/20' },
-      rose: { text: 'text-rose-500', bg: 'bg-rose-100', darkBg: 'dark:bg-rose-900/20' },
-      slate: { text: 'text-slate-500', bg: 'bg-slate-100', darkBg: 'dark:bg-slate-900/20' },
-    };
-
-    // Determine status display
     const displayStatus = isReconnecting ? 'reconnecting' : status;
 
     switch (displayStatus) {
       case 'connected':
         return {
-          color: baseColors.emerald.text,
-          bgColor: cn(baseColors.emerald.bg, baseColors.emerald.darkBg),
-          icon: <Icon name="check" className={baseColors.emerald.text} />,
+          color: 'text-[#287C7D]',
+          bgColor: 'bg-[#E2F4F2]',
+          icon: <Icon name="check" className="text-[#359FA0]" />,
           label: 'Connected',
         };
       case 'reconnecting':
         return {
-          color: baseColors.amber.text,
-          bgColor: cn(baseColors.amber.bg, baseColors.amber.darkBg),
-          icon: <Icon name="refresh" className={cn(baseColors.amber.text, 'animate-spin')} />,
+          color: 'text-[#D95D22]',
+          bgColor: 'bg-[#FFF0C5]',
+          icon: <Icon name="refresh" className="text-[#FF8C52] animate-spin" />,
           label: 'Reconnecting',
         };
       case 'disconnected':
         return {
-          color: baseColors.rose.text,
-          bgColor: cn(baseColors.rose.bg, baseColors.rose.darkBg),
-          icon: <Icon name="x" className={baseColors.rose.text} />,
+          color: 'text-[#C94A38]',
+          bgColor: 'bg-[#FCE8E4]',
+          icon: <Icon name="x" className="text-[#C94A38]" />,
           label: 'Disconnected',
         };
       case 'error':
         return {
-          color: baseColors.rose.text,
-          bgColor: cn(baseColors.rose.bg, baseColors.rose.darkBg),
-          icon: <Icon name="info" className={baseColors.rose.text} />,
+          color: 'text-[#C94A38]',
+          bgColor: 'bg-[#FCE8E4]',
+          icon: <Icon name="info" className="text-[#C94A38]" />,
           label: 'Error',
         };
       default: // Unknown status
         return {
-          color: baseColors.slate.text,
-          bgColor: cn(baseColors.slate.bg, baseColors.slate.darkBg),
-          icon: <Icon name="info" className={baseColors.slate.text} />,
+          color: 'text-[#546D6E]',
+          bgColor: 'bg-[#FDF3D6]',
+          icon: <Icon name="info" className="text-[#546D6E]" />,
           label: 'Unknown',
         };
     }
@@ -591,12 +582,12 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
   const displayStatus = isReconnecting ? 'reconnecting' : status;
   const statusDotColor =
     displayStatus === 'connected'
-      ? 'bg-emerald-500'
+      ? 'bg-[#359FA0]'
       : displayStatus === 'reconnecting'
-        ? 'bg-amber-500'
+        ? 'bg-[#FF8C52]'
         : displayStatus === 'disconnected' || displayStatus === 'error'
-          ? 'bg-rose-500'
-          : 'bg-slate-400';
+          ? 'bg-[#C94A38]'
+          : 'bg-[#869998]';
   const statusLabel =
     displayStatus === 'connected'
       ? 'Connected'
@@ -609,44 +600,56 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
             : 'Unknown';
 
   const iconButtonClass =
-    'h-7 w-7 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors duration-150 disabled:opacity-50';
+    'h-7 w-7 flex items-center justify-center rounded-md border border-[#DFCA96] bg-[#FFFDF5] text-[#3D5557] hover:text-[#172B2D] hover:bg-[#FDF3D6] transition-colors duration-150 disabled:opacity-50';
 
   return (
-    <div className="border-b border-slate-200 dark:border-slate-800">
-      <div className="px-3 py-2.5 flex items-center justify-between">
+    <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] overflow-hidden">
+      <div className="px-2.5 py-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className={cn('w-2 h-2 rounded-full flex-shrink-0', statusDotColor, isReconnecting && 'animate-pulse')} />
-          <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{statusLabel}</span>
+          <span
+            className={cn(
+              'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold border',
+              displayStatus === 'connected'
+                ? 'bg-[#E2F4F2] text-[#287C7D] border-[#B6DFDC]'
+                : displayStatus === 'reconnecting'
+                  ? 'bg-[#FFF0C5] text-[#D95D22] border-[#DFCA96]'
+                  : 'bg-[#FCE8E4] text-[#C94A38] border-[#E8B2AA]',
+            )}>
+            <span className={cn('w-2 h-2 rounded-full flex-shrink-0', statusDotColor, isReconnecting && 'animate-pulse')} />
+            {statusLabel}
+          </span>
           {status === 'connected' && (
-            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">· {availableTools.length} tools</span>
+            <span className="text-[11px] font-medium text-[#546D6E] tabular-nums">
+              {availableTools.length} tools
+            </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 flex-shrink-0">
           <button
             onClick={handleReconnect}
             disabled={isReconnecting}
             className={iconButtonClass}
             aria-label="Reconnect to server"
-            title="Reconnect to server">
+            title="Reconnect to bridge">
             <Icon name="refresh" size="sm" className={cn(isReconnecting ? 'animate-spin' : '')} />
           </button>
 
           <button
             onClick={handleSettings}
             disabled={settingsAnimating}
-            className={iconButtonClass}
+            className={cn(iconButtonClass, showSettings && 'bg-[#E2F4F2] border-[#359FA0] text-[#287C7D]')}
             aria-label="Server settings"
-            title="Server settings">
+            title="Bridge settings">
             <Icon name="settings" size="sm" />
           </button>
 
           <button
             onClick={handleDetails}
             disabled={detailsAnimating}
-            className={iconButtonClass}
+            className={cn(iconButtonClass, showDetails && 'bg-[#E2F4F2] border-[#359FA0] text-[#287C7D]')}
             aria-label="Show details"
-            title="Show details">
+            title="Connection details">
             <Icon name="info" size="sm" />
           </button>
         </div>
@@ -654,10 +657,10 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
 
       {/* Single alert for disconnected/error states with detailed error message */}
       {isDisconnectedOrError && (
-        <div className="mx-3 mb-2 px-3 py-2 rounded-md bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/50">
-          <p className="text-xs text-rose-700 dark:text-rose-300">{statusMessage}</p>
+        <div className="mx-2.5 mb-2 px-2.5 py-2 rounded-md bg-[#FCE8E4] border border-[#E8B2AA]">
+          <p className="text-xs font-medium text-[#C94A38]">{statusMessage}</p>
           {(backgroundConnectionError || lastErrorMessage) && (
-            <p className="mt-1 text-[11px] text-rose-600/80 dark:text-rose-400/80 break-words">
+            <p className="mt-1 text-[11px] text-[#C94A38]/85 break-words">
               {backgroundConnectionError || lastErrorMessage}
             </p>
           )}
@@ -670,23 +673,25 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
 
       {/* Background communication issue indicator */}
       {(hasBackgroundError || !communicationMethods.sendMessage) && (
-        <div className="mx-3 mb-2 px-3 py-2 rounded-md bg-amber-50 dark:bg-amber-900/10 border border-amber-200/50 dark:border-amber-800/30">
+        <div className="mx-2.5 mb-2 px-2.5 py-2 rounded-md bg-[#FFF0C5] border border-[#DFCA96]">
           <div className="flex items-center gap-2">
-            <div className="animate-spin w-3 h-3 border border-amber-500 border-t-transparent rounded-full"></div>
-            <span className="text-xs text-amber-700 dark:text-amber-300">Connecting to extension services...</span>
+            <div className="animate-spin w-3 h-3 border border-[#FF8C52] border-t-transparent rounded-full"></div>
+            <span className="text-xs text-[#D95D22] font-medium">Connecting to extension services...</span>
           </div>
         </div>
       )}
 
       {/* Settings panel */}
       {showSettings && (
-        <div className="mx-3 mb-3 animate-in slide-in-from-top-2 duration-200">
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-            <CardContent className="p-3 text-xs text-slate-700 dark:text-slate-300">
-              <div className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100">Server Configuration</div>
+        <div className="mx-2.5 mb-2.5 animate-in slide-in-from-top-2 duration-200">
+          <Card className="border-[#D6BE85] bg-[#FDF3D6] shadow-sm">
+            <CardContent className="p-2.5 text-xs text-[#172B2D]">
+              <div className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#287C7D]">
+                Bridge Configuration
+              </div>
 
-              <div className="mb-4">
-                <label htmlFor="connection-type" className="block mb-2 text-slate-600 dark:text-slate-400 font-medium">
+              <div className="mb-3">
+                <label htmlFor="connection-type" className="block mb-1.5 text-[#3D5557] font-semibold">
                   Connection Type
                 </label>
                 <select
@@ -695,24 +700,24 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
                   onChange={handleConnectionTypeChange}
                   onFocus={handleConnectionTypeFocus}
                   onBlur={handleConnectionTypeBlur}
-                  className="w-full h-8 px-2 text-sm border border-slate-300 rounded-md bg-white dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full h-8 px-2 text-xs font-medium border border-[#DFCA96] rounded-md bg-[#FFFDF5] text-[#172B2D] focus:outline-none focus:ring-1 focus:ring-[#359FA0] focus:border-[#359FA0]"
                 >
                   <option value="sse">Server-Sent Events (SSE)</option>
                   <option value="websocket">WebSocket</option>
                   <option value="streamable-http">Streamable HTTP</option>
                 </select>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {connectionType === 'sse' 
-                    ? 'HTTP-based streaming connection (traditional)' 
+                <p className="mt-1 text-[11px] text-[#546D6E]">
+                  {connectionType === 'sse'
+                    ? 'HTTP-based streaming connection (ArtCraft default)'
                     : connectionType === 'websocket'
-                      ? 'Full-duplex WebSocket connection (faster, more features)'
-                      : 'Advanced HTTP streaming (modern MCP protocol)'}
+                      ? 'Full-duplex WebSocket connection'
+                      : 'Streamable HTTP MCP protocol'}
                 </p>
               </div>
 
-              <div className="mb-4">
-                <label htmlFor="server-uri" className="block mb-2 text-slate-600 dark:text-slate-400 font-medium">
-                  Server URI
+              <div className="mb-3">
+                <label htmlFor="server-uri" className="block mb-1.5 text-[#3D5557] font-semibold">
+                  Bridge Server URI
                 </label>
                 <input
                   id="server-uri"
@@ -726,30 +731,21 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
                     : connectionType === 'websocket'
                       ? "ws://localhost:3006/message"
                       : "http://localhost:3006/mcp"}
-                  className="w-full h-8 px-2 text-sm border border-slate-300 rounded-md bg-white dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full h-8 px-2 text-xs font-mono border border-[#DFCA96] rounded-md bg-[#FFFDF5] text-[#172B2D] placeholder:text-[#637877] focus:outline-none focus:ring-1 focus:ring-[#359FA0] focus:border-[#359FA0]"
                 />
-                <details className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  <summary className="text-xs font-medium text-slate-500 dark:text-slate-400 cursor-pointer">Setup help</summary>
-                  <div className="mt-2 mb-2">
-                    <strong>To start MCP SuperAssistant Proxy:</strong>
+                <details className="mt-2 text-xs text-[#546D6E]">
+                  <summary className="text-[11px] font-semibold text-[#287C7D] cursor-pointer hover:text-[#359FA0]">
+                    Bridge command reference
+                  </summary>
+                  <div className="mt-2 mb-1.5 text-[11px] text-[#3D5557]">
+                    <strong>ArtCraft Studio Bridge CLI / ArtCraft AI Hub (:3006):</strong>
                   </div>
-                  <div className="bg-slate-100 dark:bg-slate-800 p-2 rounded-md font-mono text-[11px] border border-slate-200 dark:border-slate-700 break-all">
+                  <div className="bg-[#172B2D] text-[#8AD6D1] p-2 rounded-md font-mono text-[10px] border border-[#2C4C4F] break-all">
                     npx @srbhptl39/mcp-superassistant-proxy@latest --config ./config.json --outputTransport {connectionType === 'sse' ? 'sse' : connectionType === 'websocket' ? 'ws' : 'streamableHttp'}
                   </div>
-                  <div className="mt-2 text-xs">
-                    <div className="mb-1">
-                      Available transports: <code>streamableHttp</code>, <code>sse</code>, <code>ws</code>
-                    </div>
-                    <div className="mt-3 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-md border border-slate-200 dark:border-slate-700">
-                      <div className="font-medium text-slate-700 dark:text-slate-200 mb-1">Public Endpoints Supported:</div>
-                      <div className="text-slate-600 dark:text-slate-300 space-y-1">
-                        <div>• <strong>Zapier:</strong> Public MCP endpoints with CORS enabled</div>
-                        <div>• <strong>Composio:</strong> SSE and Streamable HTTP endpoints</div>
-                        <div>• <strong>Custom servers:</strong> Any MCP server with CORS headers</div>
-                      </div>
-                      <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                        <strong>Note:</strong> WebSocket connections require local servers or proxy due to browser security restrictions.
-                      </div>
+                  <div className="mt-2 text-[11px]">
+                    <div className="mb-1 text-[#546D6E]">
+                      Supported transports: <code>sse</code>, <code>streamableHttp</code>, <code>ws</code>
                     </div>
                   </div>
                 </details>
@@ -760,7 +756,6 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
                     setShowSettings(false);
                     setIsEditingUri(false);
                     setIsEditingConnectionType(false);
-                    // Reset to stored config when canceling
                     if (serverConfig.uri) {
                       setServerUri(serverConfig.uri);
                     }
@@ -770,18 +765,18 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
                   }}
                   variant="outline"
                   size="sm"
-                  className="h-7 px-2.5 text-xs font-medium border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                  className="h-7 px-2.5 text-xs font-semibold border-[#DFCA96] bg-[#FFF8E6] text-[#3D5557] hover:bg-[#F3DFAD] hover:text-[#172B2D]">
                   Cancel
                 </Button>
                 <Button
                   onClick={handleSaveServerConfig}
                   variant="default"
                   size="sm"
-                  className="h-7 px-2.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-md save-button-stable"
+                  className="h-7 px-2.5 text-xs font-semibold bg-[#FF8C52] hover:bg-[#F0783D] text-[#FFFDF5] rounded-md save-button-stable"
                   disabled={hasBackgroundError || isReconnecting}>
                   {isReconnecting ? (
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <div className="w-3 h-3 border-2 border-[#FFFDF5] border-t-transparent rounded-full animate-spin" />
                       Connecting...
                     </div>
                   ) : (
@@ -791,10 +786,10 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
               </div>
 
               {hasBackgroundError && (
-                <div className="mt-3 p-3 bg-rose-50 dark:bg-rose-900/20 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200">
+                <div className="mt-2.5 p-2.5 bg-[#FCE8E4] rounded-lg border border-[#E8B2AA] text-[#C94A38]">
                   <div className="flex items-center gap-2">
-                    <Icon name="alert-triangle" size="sm" className="text-rose-600 dark:text-rose-400" />
-                    <p className="font-medium">Extension background services unavailable. Try reloading the page.</p>
+                    <Icon name="alert-triangle" size="sm" className="text-[#C94A38]" />
+                    <p className="font-medium text-xs">Extension background services unavailable. Try reloading the page.</p>
                   </div>
                 </div>
               )}
@@ -805,69 +800,69 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
 
       {/* Details panel */}
       {showDetails && (
-        <div className="mx-3 mb-3 animate-in slide-in-from-top-2 duration-200">
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-            <CardContent className="p-3 text-xs text-slate-700 dark:text-slate-300">
-              <div className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100">Connection Details</div>
+        <div className="mx-2.5 mb-2.5 animate-in slide-in-from-top-2 duration-200">
+          <Card className="border-[#D6BE85] bg-[#FDF3D6] shadow-sm">
+            <CardContent className="p-2.5 text-xs text-[#172B2D]">
+              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#287C7D]">
+                Connection Details
+              </div>
 
               <div className="space-y-1">
-                <div className="flex justify-between items-center py-1">
-                  <span className="font-medium text-slate-700 dark:text-slate-200">Status:</span>
+                <div className="flex justify-between items-center py-0.5">
+                  <span className="font-medium text-[#3D5557]">Status:</span>
                   <span
                     className={cn(
-                      'text-[11px] px-1.5 py-0.5 rounded font-medium',
+                      'text-[11px] px-1.5 py-0.5 rounded font-semibold border',
                       status === 'connected'
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400'
-                        : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                        ? 'bg-[#E2F4F2] text-[#287C7D] border-[#B6DFDC]'
+                        : 'bg-[#FFF8E6] text-[#546D6E] border-[#DFCA96]',
                     )}>
                     {statusInfo.label}
                   </span>
                 </div>
 
-                <div className="flex justify-between items-start py-1">
-                  <span className="font-medium text-slate-700 dark:text-slate-200">Server URI:</span>
-                  <span className="text-right text-slate-600 dark:text-slate-300 max-w-[200px] break-all">
+                <div className="flex justify-between items-start py-0.5">
+                  <span className="font-medium text-[#3D5557]">Server URI:</span>
+                  <span className="text-right font-mono text-[11px] text-[#172B2D] max-w-[190px] break-all">
                     {serverUri || 'Not configured'}
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center py-1">
-                  <span className="font-medium text-slate-700 dark:text-slate-200">Connection Type:</span>
-                  <span className="text-[11px] px-1.5 py-0.5 rounded font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <div className="flex justify-between items-center py-0.5">
+                  <span className="font-medium text-[#3D5557]">Transport:</span>
+                  <span className="text-[11px] px-1.5 py-0.5 rounded font-medium bg-[#FFF8E6] text-[#172B2D] border border-[#DFCA96]">
                     {connectionType === 'websocket' ? 'WebSocket' : connectionType === 'streamable-http' ? 'Streamable HTTP' : 'SSE'}
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center py-1">
-                  <span className="font-medium text-slate-700 dark:text-slate-200">Last updated:</span>
-                  <span className="text-slate-600 dark:text-slate-300">{new Date().toLocaleTimeString()}</span>
+                <div className="flex justify-between items-center py-0.5">
+                  <span className="font-medium text-[#3D5557]">Last updated:</span>
+                  <span className="text-[#546D6E] tabular-nums">{new Date().toLocaleTimeString()}</span>
                 </div>
 
                 {lastReconnectTime && (
-                  <div className="flex justify-between items-center py-1">
-                    <span className="font-medium text-slate-700 dark:text-slate-200">Last reconnect:</span>
-                    <span className="text-slate-600 dark:text-slate-300">{lastReconnectTime}</span>
+                  <div className="flex justify-between items-center py-0.5">
+                    <span className="font-medium text-[#3D5557]">Last reconnect:</span>
+                    <span className="text-[#546D6E] tabular-nums">{lastReconnectTime}</span>
                   </div>
                 )}
               </div>
 
               {status === 'disconnected' && (
-                <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200">
+                <div className="mt-3 p-2.5 bg-[#FFF0C5] rounded-lg border border-[#D6BE85] text-[#172B2D]">
                   <div className="flex items-start gap-2">
-                    <Icon name="info" size="sm" className="text-amber-600 dark:text-amber-400 mt-0.5" />
+                    <Icon name="info" size="sm" className="text-[#FF8C52] mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="font-medium mb-2">Troubleshooting tips:</p>
-                      <ul className="list-disc ml-4 space-y-1 text-xs">
-                        <li>Check if the MCP server is running at the configured URI</li>
-                        <li>Verify network connectivity to the server</li>
-                        <li>Restart the MCP server if needed</li>
-                        <li>Use the Reconnect button to try again</li>
+                      <p className="font-semibold mb-1 text-xs">Troubleshooting tips:</p>
+                      <ul className="list-disc ml-4 space-y-0.5 text-[11px] text-[#3D5557]">
+                        <li>Ensure ArtCraft AI Hub Web Bridge (:3006) is Active</li>
+                        <li>Verify Server URI matches your bridge endpoint</li>
+                        <li>Click Reconnect after starting the bridge</li>
                       </ul>
-                      {/* Show detailed error in troubleshooting section - prefer background error */}
                       {(backgroundConnectionError || lastErrorMessage) && (
-                        <div className="mt-3 p-2 bg-amber-100 dark:bg-amber-800/50 rounded border border-amber-200 dark:border-amber-700">
-                          <p className="font-medium text-xs mb-1">Last Error:</p>
-                          <p className="text-xs break-words">{backgroundConnectionError || lastErrorMessage}</p>
+                        <div className="mt-2 p-2 bg-[#FCE8E4] rounded border border-[#E8B2AA] text-[#C94A38]">
+                          <p className="font-semibold text-[11px] mb-0.5">Last Error:</p>
+                          <p className="text-[11px] break-words">{backgroundConnectionError || lastErrorMessage}</p>
                         </div>
                       )}
                     </div>
@@ -876,15 +871,14 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
               )}
 
               {hasBackgroundError && (
-                <div className="mt-4 p-3 bg-rose-50 dark:bg-rose-900/20 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200">
+                <div className="mt-3 p-2.5 bg-[#FCE8E4] rounded-lg border border-[#E8B2AA] text-[#C94A38]">
                   <div className="flex items-start gap-2">
-                    <Icon name="alert-triangle" size="sm" className="text-rose-600 dark:text-rose-400 mt-0.5" />
+                    <Icon name="alert-triangle" size="sm" className="text-[#C94A38] mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="font-medium mb-2">Extension Communication Issue:</p>
-                      <ul className="list-disc ml-4 space-y-1 text-xs">
+                      <p className="font-semibold mb-1 text-xs">Extension Communication Issue:</p>
+                      <ul className="list-disc ml-4 space-y-0.5 text-[11px]">
                         <li>Try reloading the current page</li>
-                        <li>If the issue persists, restart your browser</li>
-                        <li>You may need to reinstall the extension if problems continue</li>
+                        <li>If the issue persists, reload the extension in chrome://extensions</li>
                       </ul>
                     </div>
                   </div>

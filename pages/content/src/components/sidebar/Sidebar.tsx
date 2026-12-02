@@ -5,6 +5,7 @@ import { useUIStore } from '@src/stores/ui.store';
 import { useToolStore } from '@src/stores';
 import ServerStatus from './ServerStatus/ServerStatus';
 import ConsentBanner from './ConsentBanner';
+import LiveCanvasPreview from './LiveCanvasPreview';
 import AvailableTools from './AvailableTools/AvailableTools';
 import InstructionManager from './Instructions/InstructionManager';
 import Settings from './Settings/Settings';
@@ -280,6 +281,49 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isInputMinimized, setIsInputMinimized] = useState(false);
+  const [splitActive, setSplitActive] = useState(false);
+
+  const handleHeaderSplitToggle = useCallback(() => {
+    const nextMode = splitActive ? 'restore' : 'studio-42';
+    try {
+      chrome.runtime.sendMessage(
+        {
+          type: 'artcraft:split-window',
+          payload: {
+            mode: nextMode,
+            screen: {
+              availLeft: (window.screen as any).availLeft ?? 0,
+              availTop: (window.screen as any).availTop ?? 0,
+              availWidth: window.screen.availWidth,
+              availHeight: window.screen.availHeight,
+            },
+          },
+        },
+        (resp: any) => {
+          if (chrome.runtime.lastError) return;
+          if (resp?.success) {
+            setSplitActive(Boolean(resp.splitActive));
+            window.dispatchEvent(
+              new CustomEvent('artcraft:split-updated', {
+                detail: { splitActive: Boolean(resp.splitActive), splitMode: resp.splitMode ?? null },
+              }),
+            );
+          }
+        },
+      );
+    } catch {
+      // Ignore invalidated context during reload
+    }
+  }, [splitActive]);
+
+  useEffect(() => {
+    const onSplitEvent = (e: Event) => {
+      const detail = (e as CustomEvent<{ splitActive: boolean }>).detail;
+      if (detail) setSplitActive(Boolean(detail.splitActive));
+    };
+    window.addEventListener('artcraft:split-updated', onSplitEvent);
+    return () => window.removeEventListener('artcraft:split-updated', onSplitEvent);
+  }, []);
 
   const sidebarRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -616,17 +660,18 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
 
   const tabClass = (active: boolean) =>
     cn(
-      'py-2 px-3 text-xs font-medium border-b-2 transition-colors duration-150',
+      'py-1.5 px-3 text-xs border-b-2 transition-colors duration-150 rounded-t-md',
       active
-        ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
-        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200',
+        ? 'border-[#359FA0] text-[#172B2D] font-bold bg-[#FFF8E6]/70'
+        : 'border-transparent font-medium text-[#546D6E] hover:text-[#172B2D] hover:bg-[#FFF8E6]/40',
     );
 
   return (
     <div
       ref={sidebarRef}
       className={cn(
-        'fixed top-0 right-0 h-screen bg-white dark:bg-slate-900 shadow-lg z-50 flex flex-col border-l border-slate-200 dark:border-slate-700 sidebar',
+        'fixed top-0 right-0 h-screen text-[#172B2D] shadow-lg z-50 flex flex-col border-l border-[#D6BE85] sidebar',
+        isMinimized ? 'bg-[#F5E2B2]' : 'bg-[#FFF0C5]',
         isPushMode ? 'push-mode' : '',
         isResizingRef.current ? 'resizing' : '',
         isMinimized ? 'collapsed' : '',
@@ -639,36 +684,67 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
           onResize={handleResize}
           minWidth={SIDEBAR_DEFAULT_WIDTH}
           maxWidth={500}
-          className="absolute left-0 top-0 bottom-0 w-1 cursor-ew-resize hover:bg-indigo-400 dark:hover:bg-indigo-600 z-[60] transition-colors duration-300"
+          className="absolute left-0 top-0 bottom-0 w-1 cursor-ew-resize hover:bg-[#359FA0] z-[60] transition-colors duration-300"
         />
       )}
 
-      {/* Header - Adjust content based on isMinimized */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between flex-shrink-0 sidebar-header">
+      {/* Header - Warm Compact Studio (matches ArtCraft AI Hub v2.8) */}
+      <div
+        className={cn(
+          'border-b border-[#D6BE85] flex items-center justify-between flex-shrink-0 sidebar-header',
+          isMinimized ? 'bg-[#F5E2B2]' : 'bg-[#F2DEAA]',
+        )}
+        style={!isMinimized ? { height: '44px' } : undefined}>
         {!isMinimized ? (
           <>
-            <a
-              href="https://mcpsuperassistant.ai/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit MCP Super Assistant Website"
-              className="flex items-center gap-2 no-underline">
-              <img src={chrome.runtime.getURL('icon-34.png')} alt="MCP Logo" className="w-5 h-5 rounded" />
-              <span className="text-sm font-semibold tracking-tight text-slate-800 dark:text-slate-100">
-                MCP SuperAssistant
+            <div className="flex items-center gap-2 min-w-0">
+              <div
+                className="w-[26px] h-[26px] rounded-lg bg-[#FF8C52] border border-[#D95D22]/40 flex items-center justify-center flex-shrink-0 shadow-sm"
+                aria-hidden="true">
+                <span className="text-[11px] font-bold tracking-tight text-[#FFFDF5]">AC</span>
+              </div>
+              <span className="text-[13px] font-bold tracking-tight text-[#172B2D] truncate">
+                ArtCraft Studio
               </span>
-            </a>
-            <div className="flex items-center gap-1">
-              {/* Theme Toggle Button */}
+              <span className="bg-[#359FA0] text-[#FFFDF5] text-[10px] font-bold px-1.5 py-0.5 rounded leading-none flex-shrink-0">
+                v2.8
+              </span>
+            </div>
+            <div className="flex items-center gap-1 flex-shrink-0">
+              {/* 1-Click Split View Toggle Button */}
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={handleThemeToggle}
-                aria-label={`Toggle theme (current: ${theme})`}
-                title="Toggle theme"
-                className="h-7 w-7 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800">
-                <Icon name={getCurrentThemeIcon()} size="sm" />
-                <span className="sr-only">Toggle theme</span>
+                onClick={handleHeaderSplitToggle}
+                aria-label={splitActive ? 'Restore Window Size' : 'Split View (42% Studio Left)'}
+                title={splitActive ? 'Split View Active — click to Restore' : 'Split View: Snap browser to 42% Left'}
+                className={cn(
+                  'h-7 w-7 rounded-md border transition-colors',
+                  splitActive
+                    ? 'bg-[#E2F4F2] border-[#359FA0] text-[#287C7D] hover:bg-[#D5EEEC]'
+                    : 'bg-[#FFF8E6] border-[#DFCA96] text-[#3D5557] hover:bg-[#FDF3D6]',
+                )}>
+                <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="1.5" y="2.5" width="13" height="11" rx="1.8" />
+                  <line x1="7" y1="2.5" x2="7" y2="13.5" />
+                </svg>
+                <span className="sr-only">Toggle split view</span>
+              </Button>
+              {/* Compact Push-Mode Toggle Button */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => handlePushModeToggle(!isPushMode)}
+                aria-label={isPushMode ? 'Disable Push Content Mode' : 'Enable Push Content Mode'}
+                title={isPushMode ? 'Push Mode: Active (click to overlay)' : 'Overlay Mode (click to push page)'}
+                className={cn(
+                  'h-7 w-7 rounded-md border transition-colors',
+                  isPushMode
+                    ? 'bg-[#E2F4F2] border-[#B6DFDC] text-[#287C7D] hover:bg-[#D5EEEC]'
+                    : 'bg-[#FFF8E6] border-[#DFCA96] text-[#3D5557] hover:bg-[#FDF3D6]',
+                )}>
+                <Icon name="laptop" size="sm" />
+                <span className="sr-only">Toggle push mode</span>
               </Button>
               {/* Minimize Button */}
               <Button
@@ -677,41 +753,97 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
                 onClick={handleToggleMinimize}
                 aria-label="Minimize sidebar"
                 title="Minimize sidebar"
-                className="h-7 w-7 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800">
+                className="h-7 w-7 rounded-md bg-[#FFF8E6] border border-[#DFCA96] text-[#172B2D] hover:bg-[#FDF3D6]">
                 <Icon name="chevron-right" className="h-4 w-4" />
               </Button>
             </div>
           </>
         ) : (
-          // Minimized rail: expand chevron, logo, and glanceable status dot
-          <div className="flex flex-col items-center gap-2 w-full">
+          // Minimized rail: expand chevron, Coral AC badge, status dot, and quick tab switches
+          <div className="flex flex-col items-center gap-2.5 w-full py-1">
             <Button
               variant="ghost"
               size="icon"
               onClick={handleToggleMinimize}
               aria-label="Expand sidebar"
-              title="Expand sidebar"
-              className="h-7 w-7 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800">
+              title="Expand ArtCraft Studio"
+              className="h-7 w-7 rounded-md bg-[#FFF8E6] border border-[#DFCA96] text-[#172B2D] hover:bg-[#FDF3D6]">
               <Icon name="chevron-left" className="h-4 w-4" />
             </Button>
-            <img src={chrome.runtime.getURL('icon-34.png')} alt="MCP Logo" className="w-5 h-5 rounded" />
+            <button
+              type="button"
+              onClick={handleToggleMinimize}
+              title="ArtCraft Studio Bridge"
+              className="w-7 h-7 rounded-lg bg-[#FF8C52] hover:bg-[#F0783D] border border-[#D95D22]/40 flex items-center justify-center shadow-sm">
+              <span className="text-[11px] font-bold text-[#FFFDF5]">AC</span>
+            </button>
             <span
               className={cn(
-                'w-2 h-2 rounded-full',
+                'w-2.5 h-2.5 rounded-full border border-[#FFFDF5]',
                 serverStatus === 'connected'
-                  ? 'bg-emerald-500'
+                  ? 'bg-[#359FA0]'
                   : serverStatus === 'disconnected' || serverStatus === 'error'
-                    ? 'bg-rose-500'
-                    : 'bg-amber-500',
+                    ? 'bg-[#C94A38]'
+                    : 'bg-[#FF8C52]',
               )}
+              title={`Bridge: ${serverStatus}`}
               aria-label={`Server ${serverStatus}`}
             />
+            <div className="w-6 border-t border-[#DBC48D] my-0.5" />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                setActiveTab('availableTools');
+                handleToggleMinimize();
+              }}
+              title="Tools"
+              className={cn(
+                'h-7 w-7 rounded-md border',
+                activeTab === 'availableTools'
+                  ? 'bg-[#FFF8E6] border-[#359FA0] text-[#287C7D]'
+                  : 'border-transparent text-[#546D6E] hover:bg-[#FFF8E6]/60 hover:text-[#172B2D]',
+              )}>
+              <Icon name="tools" size="sm" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                setActiveTab('instructions');
+                handleToggleMinimize();
+              }}
+              title="Instructions"
+              className={cn(
+                'h-7 w-7 rounded-md border',
+                activeTab === 'instructions'
+                  ? 'bg-[#FFF8E6] border-[#359FA0] text-[#287C7D]'
+                  : 'border-transparent text-[#546D6E] hover:bg-[#FFF8E6]/60 hover:text-[#172B2D]',
+              )}>
+              <Icon name="file-text" size="sm" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                setActiveTab('settings');
+                handleToggleMinimize();
+              }}
+              title="Settings"
+              className={cn(
+                'h-7 w-7 rounded-md border',
+                activeTab === 'settings'
+                  ? 'bg-[#FFF8E6] border-[#359FA0] text-[#287C7D]'
+                  : 'border-transparent text-[#546D6E] hover:bg-[#FFF8E6]/60 hover:text-[#172B2D]',
+              )}>
+              <Icon name="settings" size="sm" />
+            </Button>
           </div>
         )}
       </div>
 
       {/* Main Content Area - Using sliding panel approach */}
-      <div className="sidebar-inner-content flex-1 relative overflow-hidden bg-white dark:bg-slate-900">
+      <div className="sidebar-inner-content flex-1 relative overflow-hidden bg-[#FFF0C5]">
         {/* Virtual slide - content always at full width */}
         <div
           ref={contentRef}
@@ -724,15 +856,15 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
           <div className="flex flex-col h-full">
             {/* Critical Error Display - Only show for severe failures, never block UI */}
             {initializationError && (
-              <div className="bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800 p-3 flex-shrink-0">
-                <div className="flex items-center justify-between">
+              <div className="bg-[#FCE8E4] border-b border-[#E8B2AA] p-2.5 flex-shrink-0">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-start space-x-2">
-                    <Icon name="alert-triangle" size="sm" className="text-red-600 dark:text-red-400 mt-0.5" />
+                    <Icon name="alert-triangle" size="sm" className="text-[#C94A38] mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
-                      <Typography variant="subtitle" className="text-red-800 dark:text-red-200 font-medium">
+                      <Typography variant="subtitle" className="text-[#172B2D] font-semibold">
                         {extensionContextInvalid ? 'Extension Reloaded' : 'Warning'}
                       </Typography>
-                      <Typography variant="caption" className="text-red-700 dark:text-red-300">
+                      <Typography variant="caption" className="text-[#C94A38]">
                         {extensionContextInvalid
                           ? 'The extension was reloaded. Please refresh this page to restore full functionality.'
                           : `Some features may be limited: ${initializationError}`
@@ -744,7 +876,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
                             variant="outline"
                             size="sm"
                             onClick={() => window.location.reload()}
-                            className="border-red-300 dark:border-red-600 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-800 mr-2">
+                            className="bg-[#FF8C52] border-[#FF8C52] text-[#FFFDF5] hover:bg-[#F0783D] mr-2">
                             Refresh Page
                           </Button>
                         </div>
@@ -756,7 +888,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
                       variant="outline"
                       size="sm"
                       onClick={() => setInitializationError(null)}
-                      className="border-red-300 dark:border-red-600 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-800">
+                      className="border-[#E8B2AA] bg-[#FFFDF5] text-[#C94A38] hover:bg-[#FCE8E4]">
                       Dismiss
                     </Button>
                   )}
@@ -764,40 +896,41 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
               </div>
             )}
 
-            {/* Status and Settings section */}
-            <div className="py-3 px-3 space-y-3 overflow-y-auto flex-shrink-0">
+            {/* Status and Live Canvas section */}
+            <div className="py-2 px-2.5 space-y-2 overflow-y-auto flex-shrink-0">
               <ServerStatus status={serverStatus} />
+              <LiveCanvasPreview />
               <ConsentBanner />
+            </div>
 
-              {/* Tabs for Tools/Instructions */}
-              <div className="border-b border-slate-200 dark:border-slate-700 mb-2">
-                <div className="flex">
-                  <button className={tabClass(activeTab === 'availableTools')} onClick={() => setActiveTab('availableTools')}>
-                    Tools
-                    {totalToolsCount > 0 && (
-                      <span
-                        title={`${enabledToolsCount} of ${totalToolsCount} tools enabled`}
-                        className="ml-1.5 text-[10px] px-1.5 rounded-full bg-slate-100 dark:bg-slate-800 tabular-nums">
-                        {enabledToolsCount}/{totalToolsCount}
-                      </span>
-                    )}
-                  </button>
-                  <button className={tabClass(activeTab === 'instructions')} onClick={() => setActiveTab('instructions')}>
-                    Instructions
-                  </button>
-                  <button className={tabClass(activeTab === 'settings')} onClick={() => setActiveTab('settings')}>
-                    Settings
-                  </button>
-                </div>
+            {/* Warm Rail Tab Bar for Tools/Instructions/Settings */}
+            <div className="bg-[#F5E2B2] border-y border-[#D6BE85] px-2.5 pt-1 flex-shrink-0">
+              <div className="flex gap-1">
+                <button className={tabClass(activeTab === 'availableTools')} onClick={() => setActiveTab('availableTools')}>
+                  Tools
+                  {totalToolsCount > 0 && (
+                    <span
+                      title={`${enabledToolsCount} of ${totalToolsCount} tools enabled`}
+                      className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#E2F4F2] text-[#287C7D] border border-[#B6DFDC] tabular-nums">
+                      {enabledToolsCount}/{totalToolsCount}
+                    </span>
+                  )}
+                </button>
+                <button className={tabClass(activeTab === 'instructions')} onClick={() => setActiveTab('instructions')}>
+                  Instructions
+                </button>
+                <button className={tabClass(activeTab === 'settings')} onClick={() => setActiveTab('settings')}>
+                  Settings
+                </button>
               </div>
             </div>
 
             {/* Tab Content Area - scrollable area with flex-grow to fill available space */}
-            <div className="flex-1 min-h-0 px-3 pb-3 overflow-hidden">
+            <div className="flex-1 min-h-0 px-2.5 py-2.5 overflow-hidden bg-[#FFF0C5]">
               {/* AvailableTools */}
               <div
                 className={cn(
-                  'h-full overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent',
+                  'h-full overflow-y-auto overscroll-contain',
                   { hidden: activeTab !== 'availableTools' },
                 )}>
                 <AvailableTools
@@ -811,7 +944,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
               {/* Instructions */}
               <div
                 className={cn(
-                  'h-full overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent',
+                  'h-full overflow-y-auto overscroll-contain',
                   { hidden: activeTab !== 'instructions' },
                 )}>
                 <InstructionManager adapter={adapter} tools={formattedTools} />
@@ -820,7 +953,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
               {/* Settings */}
               <div
                 className={cn(
-                  'h-full overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent',
+                  'h-full overflow-y-auto overscroll-contain',
                   { hidden: activeTab !== 'settings' },
                 )}>
                 <Settings />

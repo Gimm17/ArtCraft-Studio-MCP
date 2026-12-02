@@ -11,9 +11,21 @@ import { createLogger } from '@extension/shared/lib/logger';
 
 const logger = createLogger('GeminiChatInputHandler');
 
+const GEMINI_SEND_SELECTORS = [
+  'button.send-button',
+  'button[data-testid="send-button"]',
+  'button.mat-mdc-icon-button.send-button',
+  'button[aria-label*="Kirim"]',
+  'button[aria-label*="Send"]',
+  'button.submit',
+  '.send-button-container button',
+  'button:has(mat-icon[fonticon="send"])',
+  'button:has(mat-icon[fonticon="arrow_upward"])',
+].join(', ');
+
 const SELECTORS = {
-  CHAT_INPUT: 'div.ql-editor.textarea.new-input-ui p',
-  SUBMIT_BUTTON: 'button.mat-mdc-icon-button.send-button',
+  CHAT_INPUT: 'div.ql-editor.textarea.new-input-ui p, .ql-editor p, div[contenteditable="true"]',
+  SUBMIT_BUTTON: GEMINI_SEND_SELECTORS,
   FILE_UPLOAD_BUTTON: 'button[aria-label="Add files"]',
   FILE_INPUT: 'input[type="file"]',
   MAIN_PANEL: '.chat-web',
@@ -75,27 +87,51 @@ export function insertToolResultToChatInput(result: string): boolean {
  * Submit the current text in the Gemini chat input
  * @returns Boolean indicating if the submission was successful
  */
-export function submitChatInput(): boolean {
+export async function submitChatInput(): Promise<boolean> {
   logMessage('Submitting Gemini chat input');
 
-  const submitButton = document.querySelector(SELECTORS.SUBMIT_BUTTON) as HTMLButtonElement;
+  const findVisibleEnabledSend = (): HTMLButtonElement | null => {
+    for (const sel of SELECTORS.SUBMIT_BUTTON.split(',').map(s => s.trim()).filter(Boolean)) {
+      try {
+        for (const btn of Array.from(document.querySelectorAll<HTMLButtonElement>(sel))) {
+          if (btn.hasAttribute('aria-haspopup') || btn.hasAttribute('aria-expanded')) continue;
+          if (btn.closest('bard-mode-switcher, [class*="model-picker"], [class*="mode-switcher"], .toolbox-drawer')) continue;
+          const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''} ${btn.textContent || ''}`;
+          if (/stop|henti|mic|mikrofon|voice|upload|unggah|mcp|model|neon|hydrogen|carbon|potassium|flash|pro|tinggi|expand|perluas|fullscreen|periodic/i.test(label)) continue;
+          const rect = btn.getBoundingClientRect();
+          if (!btn.disabled && btn.getAttribute('aria-disabled') !== 'true' && rect.width > 0 && rect.height > 0) {
+            return btn;
+          }
+        }
+      } catch {}
+    }
+    return null;
+  };
 
-  if (!submitButton) {
-    logMessage('Error: Could not find Gemini submit button');
-    return false;
+  let submitButton: HTMLButtonElement | null = null;
+  for (let i = 0; i < 15; i++) {
+    submitButton = findVisibleEnabledSend();
+    if (submitButton) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
   }
 
   try {
-    // Check if the button is disabled
-    if (submitButton.disabled) {
-      logMessage('Warning: Gemini submit button is disabled');
-      return false;
+    if (submitButton) {
+      submitButton.click();
+      logMessage('Clicked Gemini submit button');
+      return true;
     }
 
-    // Click the submit button to send the message
-    submitButton.click();
-    logMessage('Clicked Gemini submit button');
-    return true;
+    const editor = document.querySelector('div.ql-editor, div[contenteditable="true"]') as HTMLElement | null;
+    if (editor) {
+      editor.focus();
+      editor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+      logMessage('Submitted Gemini chat input via Enter fallback');
+      return true;
+    }
+
+    logMessage('Error: Could not find Gemini submit button');
+    return false;
   } catch (error) {
     logMessage(`Error submitting Gemini chat input: ${error}`);
     return false;

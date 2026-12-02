@@ -45,13 +45,13 @@ const Step = ({ n, title, code, onCopy }: { n: number; title: string; code?: str
           <button
             type="button"
             onClick={copy}
-            className="shrink-0 rounded px-1.5 py-0.5 text-[11px] text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+            className="shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold bg-[#FF8C52] hover:bg-[#F0783D] text-[#FFFDF5]">
             {copied ? 'Copied' : 'Copy'}
           </button>
         )}
       </div>
       {code && (
-        <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all rounded bg-slate-100 p-1.5 text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all rounded bg-[#172B2D] border border-[#2C4C4F] p-2 text-[10px] font-mono text-[#8AD6D1]">
           {code}
         </pre>
       )}
@@ -64,36 +64,29 @@ const SetupHelp = ({ connectionType, serverUri }: { connectionType: string; serv
   const [open, setOpen] = useState(true);
   const copied = () => telemetry('setup_copy');
   return (
-    <div className="mx-3 mb-2 rounded-md border border-slate-200 p-2.5 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">
+    <div className="mx-2.5 mb-2 rounded-lg border border-[#D6BE85] bg-[#FDF3D6] p-2.5 text-xs text-[#172B2D]">
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className="flex w-full items-center justify-between font-medium text-slate-800 dark:text-slate-100">
-        <span>Set up your tools in 2 minutes</span>
-        <span className="text-slate-400">{open ? '–' : '+'}</span>
+        className="flex w-full items-center justify-between font-semibold text-[#172B2D]">
+        <span>Connect ArtCraft Studio Bridge</span>
+        <span className="text-[#546D6E] font-bold">{open ? '–' : '+'}</span>
       </button>
       {open && (
         <ol className="mt-2 space-y-2">
-          <li className="text-slate-500 dark:text-slate-400">
-            MCP SuperAssistant needs a small local proxy that runs your MCP servers. You need Node.js installed.
+          <li className="text-[#3D5557]">
+            Turn on <strong>Web Bridge</strong> inside <strong>ArtCraft AI Hub</strong> (port 3006), or start a local SSE bridge with Node.js:
           </li>
           <Step n={1} title="Save your MCP servers as config.json (example):" code={CONFIG} onCopy={copied} />
           <Step
             n={2}
-            title="In a terminal, in that folder, run:"
+            title="Or start manually via terminal:"
             code={proxyCommand(connectionType, serverUri)}
             onCopy={copied}
           />
-          <Step n={3} title="Leave it running, then click Reconnect above." />
-          <li>
-            <a
-              href="https://github.com/srbhptl39/MCP-SuperAssistant#readme"
-              target="_blank"
-              rel="noreferrer"
-              className="text-indigo-600 hover:underline dark:text-indigo-400">
-              Full setup guide
-            </a>
-            {' · '}You can reuse an existing Claude Desktop or Cursor config file.
+          <Step n={3} title="Leave ArtCraft AI Hub running, then click Reconnect above." />
+          <li className="text-[11px] text-[#546D6E]">
+            Tip: You can select any ArtCraft suite target (FigCraft, GridCraft, LightCraft, DesignCraft, WordCraft) directly from ArtCraft AI Hub.
           </li>
         </ol>
       )}

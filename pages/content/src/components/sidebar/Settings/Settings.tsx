@@ -16,9 +16,9 @@ const DEFAULT_DELAYS = {
   autoExecuteDelay: 2
 } as const;
 
-const sectionLabelClass = 'text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500';
+const sectionLabelClass = 'text-[10px] font-bold uppercase tracking-wider text-[#287C7D]';
 const delayInputClass =
-  'h-8 w-20 text-sm text-right rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500';
+  'h-7 w-16 text-xs font-mono font-semibold text-right rounded-md border border-[#DFCA96] bg-[#FFFDF5] text-[#172B2D] px-2 focus:outline-none focus:ring-1 focus:ring-[#359FA0] focus:border-[#359FA0]';
 
 const Settings: React.FC = () => {
   const { preferences, updatePreferences } = useUserPreferences();
@@ -74,26 +74,26 @@ const Settings: React.FC = () => {
   }, [updatePreferences]);
 
   return (
-    <div className="py-3 space-y-5">
+    <div className="space-y-3 pt-0.5">
       {/* Layout */}
-      <div className="space-y-2">
+      <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] p-3 space-y-2">
         <div className={sectionLabelClass}>Layout</div>
-        <div className="flex items-center justify-between py-1">
-          <label className="text-sm text-slate-700 dark:text-slate-300">Push Content Mode</label>
+        <div className="flex items-center justify-between py-0.5">
+          <label className="text-xs font-medium text-[#172B2D]">Push Content Mode</label>
           <ToggleWithoutLabel label="Push Content Mode" checked={isPushMode} onChange={handlePushModeToggle} />
         </div>
       </div>
 
       {/* Automation delays */}
-      <div className="space-y-2">
-        <div className={sectionLabelClass}>Automation delays</div>
+      <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] p-3 space-y-2.5">
+        <div className={sectionLabelClass}>Automation Delays (sec)</div>
 
-        <div className="flex items-center justify-between py-1">
+        <div className="flex items-center justify-between py-0.5">
           <div>
-            <label htmlFor="auto-insert-delay" className="block text-sm text-slate-700 dark:text-slate-300">
+            <label htmlFor="auto-insert-delay" className="block text-xs font-medium text-[#172B2D]">
               Auto insert
             </label>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Delay before inserting content</p>
+            <p className="text-[11px] text-[#546D6E]">Delay before inserting content</p>
           </div>
           <input
             id="auto-insert-delay"
@@ -105,12 +105,14 @@ const Settings: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center justify-between py-1">
+        <div className="border-t border-[#E8D7AD]" />
+
+        <div className="flex items-center justify-between py-0.5">
           <div>
-            <label htmlFor="auto-submit-delay" className="block text-sm text-slate-700 dark:text-slate-300">
+            <label htmlFor="auto-submit-delay" className="block text-xs font-medium text-[#172B2D]">
               Auto submit
             </label>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Delay before submitting form</p>
+            <p className="text-[11px] text-[#546D6E]">Delay before submitting prompt</p>
           </div>
           <input
             id="auto-submit-delay"
@@ -122,12 +124,14 @@ const Settings: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center justify-between py-1">
+        <div className="border-t border-[#E8D7AD]" />
+
+        <div className="flex items-center justify-between py-0.5">
           <div>
-            <label htmlFor="auto-execute-delay" className="block text-sm text-slate-700 dark:text-slate-300">
+            <label htmlFor="auto-execute-delay" className="block text-xs font-medium text-[#172B2D]">
               Auto execute
             </label>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Delay before executing functions</p>
+            <p className="text-[11px] text-[#546D6E]">Delay before executing tool calls</p>
           </div>
           <input
             id="auto-execute-delay"
@@ -142,19 +146,18 @@ const Settings: React.FC = () => {
 
       {/* Developer (dev builds only) */}
       {process.env.NODE_ENV === 'development' && (
-        <div className="space-y-2">
+        <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] p-3 space-y-2">
           <div className={sectionLabelClass}>Developer</div>
           <Button
             variant="outline"
             size="sm"
             className={cn(
-              'w-full border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800',
+              'w-full border-[#DFCA96] bg-[#FFFDF5] text-[#172B2D] hover:bg-[#FDF3D6]',
             )}
             onClick={() => {
               const shadowHost = (window as any).activeSidebarManager?.getShadowHost();
               if (shadowHost && shadowHost.shadowRoot) {
                 logMessage('Shadow DOM debug requested');
-                // Debug functionality removed - use browser dev tools instead
               } else {
                 logMessage('Cannot debug: Shadow DOM not found');
               }

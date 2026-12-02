@@ -36,7 +36,7 @@ const useThemeDetector = () => {
   return isDarkMode;
 };
 
-// CSS for the component using the provided color scheme
+// CSS for ArtCraft Studio Warm Compact Studio inline trigger, popover, hover overlay & flyout
 const styles = `
 .mcp-popover-container {
   position: relative;
@@ -49,74 +49,78 @@ const styles = `
   width: max-content;
   height: max-content;
   justify-content: center;
-  padding: 4px 8px;
-  border-radius: 10px;
-  background-color: #e8f0fe;
-  border: 1px solid #dadce0;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #F2DEAA;
+  border: 1px solid #D6BE85;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: #202124;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(60,64,67,0.08);
-  letter-spacing: 0.3px;
+  color: #172B2D;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(23, 43, 45, 0.14);
+  letter-spacing: 0.2px;
   white-space: nowrap;
 }
 
 .mcp-main-button:hover {
-  background-color: #aecbfa;
-  box-shadow: 0 2px 4px rgba(60,64,67,0.12);
+  background-color: #FFF8E6;
+  border-color: #FF8C52;
+  box-shadow: 0 2px 6px rgba(255, 140, 82, 0.22);
 }
 
 .mcp-main-button:active {
   transform: translateY(1px);
-  box-shadow: 0 0 1px rgba(60,64,67,0.08);
+  box-shadow: 0 0 1px rgba(23, 43, 45, 0.12);
 }
 
 .mcp-main-button.inactive {
-  background-color: #f5f7f9;
-  border-color: #dadce0;
-  color: #5f6368;
+  background-color: #FDF3D6;
+  border-color: #DFCA96;
+  color: #546D6E;
 }
 
 .mcp-popover {
   width: 650px;
-  background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(60,64,67,0.10), 0 2px 8px rgba(60,64,67,0.06);
+  background-color: #FFF0C5;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(23, 43, 45, 0.28), 0 4px 12px rgba(23, 43, 45, 0.16);
   padding: 0;
   z-index: 1000;
-  border: 1px solid #dadce0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+  border: 1px solid #D6BE85;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
   overflow: visible;
   max-height: 90vh;
   position: relative;
+  color: #172B2D;
 }
 
 .mcp-close-button {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  background: transparent;
-  border: none;
-  color: #5f6368;
-  font-size: 18px;
-  font-weight: 500;
+  background: #FFF8E6;
+  border: 1px solid #DFCA96;
+  color: #3D5557;
+  font-size: 14px;
+  font-weight: 700;
   z-index: 1002;
   transition: all 0.2s ease;
 }
 
 .mcp-close-button:hover {
-  background-color: #e8f0fe;
-  color: #1a73e8;
+  background-color: #FF8C52;
+  border-color: #D95D22;
+  color: #FFFDF5;
 }
 
 .mcp-close-button:active {
@@ -132,9 +136,9 @@ const styles = `
   transform: translateX(-50%) rotate(45deg);
   width: 14px;
   height: 14px;
-  background-color: #ffffff;
-  border-right: 1px solid #dadce0;
-  border-bottom: 1px solid #dadce0;
+  background-color: #FFF0C5;
+  border-right: 1px solid #D6BE85;
+  border-bottom: 1px solid #D6BE85;
 }
 
 /* Arrow for popover positioned below the trigger */
@@ -146,30 +150,31 @@ const styles = `
   transform: translateX(-50%) rotate(-135deg);
   width: 14px;
   height: 14px;
-  background-color: #ffffff;
-  border-right: 1px solid #dadce0;
-  border-bottom: 1px solid #dadce0;
+  background-color: #FFF0C5;
+  border-right: 1px solid #D6BE85;
+  border-bottom: 1px solid #D6BE85;
 }
 
 .mcp-toggle-item {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   padding: 8px 10px;
   cursor: pointer;
-  border-bottom: 1px solid #dadce0;
-  transition: background-color 0.15s ease;
+  border: 1px solid #DFCA96;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   box-sizing: border-box;
   width: 100%;
-  background: #ffffff;
+  background: #FFF8E6;
 }
 
 .mcp-toggle-item:hover {
-  background-color: #e8f0fe;
+  background-color: #FDF3D6;
+  border-color: #359FA0;
 }
 
 .mcp-toggle-item:last-child {
   margin-bottom: 0;
-  border-bottom: none;
 }
 
 .mcp-toggle-checkbox {
@@ -181,7 +186,6 @@ const styles = `
   margin-right: 10px;
   vertical-align: middle;
   border-radius: 34px;
-  
 }
 
 .mcp-toggle-checkbox input {
@@ -199,8 +203,8 @@ const styles = `
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #dadce0;
-  transition: .3s;
+  background-color: #DFCA96;
+  transition: .25s;
   border-radius: 34px;
   box-sizing: border-box;
   overflow: hidden;
@@ -213,15 +217,15 @@ const styles = `
   width: 12px;
   left: 3px;
   bottom: 3px;
-  background-color: #ffffff;
-  transition: .3s;
+  background-color: #FFFDF5;
+  transition: .25s;
   border-radius: 50%;
-  box-shadow: 0 1px 2px rgba(60,64,67,0.08);
+  box-shadow: 0 1px 2px rgba(23, 43, 45, 0.18);
   z-index: 1;
 }
 
 input:checked + .mcp-toggle-slider {
-  background-color: #1a73e8;
+  background-color: #359FA0;
 }
 
 input:checked + .mcp-toggle-slider:before {
@@ -229,22 +233,22 @@ input:checked + .mcp-toggle-slider:before {
 }
 
 .mcp-toggle-label {
-  font-size: 13px;
-  color: #202124;
-  font-weight: 500;
-  letter-spacing: 0.2px;
+  font-size: 12.5px;
+  color: #172B2D;
+  font-weight: 600;
+  letter-spacing: 0.1px;
   white-space: nowrap;
   vertical-align: middle;
 }
 
 .mcp-toggle-item.disabled {
-  opacity: 0.65;
+  opacity: 0.6;
   cursor: not-allowed;
-  background-color: #f5f7f9;
+  background-color: #F5E2B2;
 }
 
 .mcp-toggle-item.disabled .mcp-toggle-slider {
-  background-color: #dadce0;
+  background-color: #DFCA96;
   cursor: not-allowed;
   border-radius: 34px;
   overflow: hidden;
@@ -255,14 +259,14 @@ input:checked + .mcp-toggle-slider:before {
   justify-content: center;
   align-items: center;
   border-radius: 8px;
-  font-weight: 500;
+  font-weight: 600;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(60,64,67,0.05);
+  box-shadow: 0 1px 2px rgba(23, 43, 45, 0.08);
 }
 
 .mcp-instruction-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(60,64,67,0.10);
+  box-shadow: 0 2px 6px rgba(23, 43, 45, 0.14);
 }
 
 .mcp-instruction-btn:active {
@@ -270,15 +274,15 @@ input:checked + .mcp-toggle-slider:before {
 }
 
 .mcp-instructions-container {
-  background-color: #f8f9fa;
-  border: 1px solid #eaecef;
+  background-color: #172B2D;
+  border: 1px solid #2C4C4F;
   border-radius: 10px;
-  padding: 16px;
-  font-family: monospace;
-  font-size: 13px;
+  padding: 14px;
+  font-family: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  font-size: 12px;
   line-height: 1.5;
-  color: #3c4043;
-  box-shadow: inset 0 1px 2px rgba(60,64,67,0.03);
+  color: #D2E5E6;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
   width: 100%;
   box-sizing: border-box;
   overflow-wrap: break-word;
@@ -301,140 +305,147 @@ input:checked + .mcp-toggle-slider:before {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  background-color: #dadce0;
-  border-bottom-left-radius: 3px;
-  border-bottom-right-radius: 3px;
+  background-color: #DFCA96;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
   border: none;
 }
 
 .mcp-drag-handle:hover {
-  background-color: #e8f0fe;
+  background-color: #359FA0;
 }
 
 .mcp-drag-handle:hover .mcp-drag-handle-bar {
-  background-color: #1a73e8;
+  background-color: #FFFDF5;
 }
 
 .mcp-drag-handle-bar {
   width: 12px;
   height: 3px;
-  background-color: #5f6368;
+  background-color: #546D6E;
   border-radius: 1.5px;
   margin: 0 1px;
   transition: background-color 0.2s ease;
 }
 
 @media (prefers-color-scheme: dark) {
+  /* Keep Warm Compact Studio identity consistent across dark AI hosts */
   .mcp-main-button {
-    background-color: #174ea6;
-    border-color: #8ab4f8;
-    color: #e8eaed;
+    background-color: #F2DEAA;
+    border-color: #D6BE85;
+    color: #172B2D;
   }
 
   .mcp-main-button:hover {
-    background-color: #8ab4f8;
-    color: #202124;
+    background-color: #FFF8E6;
+    border-color: #FF8C52;
+    color: #172B2D;
   }
 
   .mcp-main-button.inactive {
-    background-color: #2d2d2d;
-    border-color: #444;
-    color: #9aa0a6;
+    background-color: #FDF3D6;
+    border-color: #DFCA96;
+    color: #546D6E;
   }
 
   .mcp-popover {
-    background-color: #2d2d2d;
-    box-shadow: 0 4px 20px rgba(20,20,20,0.25), 0 2px 8px rgba(20,20,20,0.15);
-    border: 1px solid #444;
+    background-color: #FFF0C5;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.24);
+    border: 1px solid #D6BE85;
+    color: #172B2D;
     overflow: visible;
   }
 
   .mcp-popover.position-above::after,
   .mcp-popover.position-below::after {
-    background-color: #2d2d2d;
-    border-right: 1px solid #444;
-    border-bottom: 1px solid #444;
+    background-color: #FFF0C5;
+    border-right: 1px solid #D6BE85;
+    border-bottom: 1px solid #D6BE85;
   }
 
   .mcp-toggle-item {
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    border-bottom: 1px solid #444;
-    background: #2d2d2d;
+    border: 1px solid #DFCA96;
+    background: #FFF8E6;
   }
 
   .mcp-toggle-item:hover {
-    background-color: #174ea6;
+    background-color: #FDF3D6;
+    border-color: #359FA0;
   }
 
   .mcp-toggle-slider {
-    background-color: #444;
+    background-color: #DFCA96;
   }
 
   input:checked + .mcp-toggle-slider {
-    background-color: #8ab4f8;
+    background-color: #359FA0;
   }
 
   .mcp-toggle-label {
-    color: #e8eaed;
+    color: #172B2D;
   }
 
   .mcp-toggle-item.disabled {
-    background-color: #282828;
+    background-color: #F5E2B2;
   }
 
   .mcp-toggle-item.disabled .mcp-toggle-slider {
-    background-color: #444;
+    background-color: #DFCA96;
     border-radius: 34px;
     overflow: hidden;
   }
 
   .mcp-instructions-container {
-    background-color: #2d2d2d;
-    border: 1px solid #444;
-    color: #e8eaed;
-    box-shadow: inset 0 1px 2px rgba(20,20,20,0.10);
+    background-color: #172B2D;
+    border: 1px solid #2C4C4F;
+    color: #D2E5E6;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
   }
 
   .mcp-close-button {
-    color: #9aa0a6;
+    background: #FFF8E6;
+    border: 1px solid #DFCA96;
+    color: #3D5557;
   }
 
   .mcp-close-button:hover {
-    background-color: #174ea6;
-    color: #8ab4f8;
+    background-color: #FF8C52;
+    border-color: #D95D22;
+    color: #FFFDF5;
   }
-  
+
   .mcp-drag-handle {
-    background-color: #444;
+    background-color: #DFCA96;
     border: none;
   }
 
   .mcp-drag-handle-bar {
-    background-color: #9aa0a6;
+    background-color: #546D6E;
   }
-  
+
   .mcp-drag-handle:hover {
-    background-color: #174ea6;
+    background-color: #359FA0;
   }
 
   .mcp-drag-handle:hover .mcp-drag-handle-bar {
-    background-color: #8ab4f8;
+    background-color: #FFFDF5;
   }
 }
 
 /* Hover overlay styles */
 .mcp-hover-overlay {
   position: fixed !important;
-  background: #ffffff !important;
-  border: 1px solid #e1e5e9 !important;
+  background: #FFF0C5 !important;
+  border: 1px solid #D6BE85 !important;
   border-radius: 10px !important;
-  box-shadow: 0 6px 20px rgba(60,64,67,0.12), 0 2px 8px rgba(60,64,67,0.06) !important;
+  box-shadow: 0 8px 24px rgba(23, 43, 45, 0.26), 0 2px 8px rgba(23, 43, 45, 0.14) !important;
   padding: 8px !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 4px !important;
+  gap: 5px !important;
   align-items: stretch !important;
   opacity: 0 !important;
   visibility: hidden !important;
@@ -443,9 +454,9 @@ input:checked + .mcp-toggle-slider:before {
   z-index: 2147483647 !important;
   white-space: nowrap !important;
   pointer-events: none !important;
-  width: 150px !important;
-  min-width: 150px !important;
-  max-width: 150px !important;
+  width: 158px !important;
+  min-width: 158px !important;
+  max-width: 158px !important;
   box-sizing: border-box !important;
   font-family: inherit !important;
   font-synthesis: none !important;
@@ -466,20 +477,20 @@ input:checked + .mcp-toggle-slider:before {
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 8px !important;
-  padding: 10px 12px !important;
-  border-radius: 6px !important;
-  border: none !important;
-  background: #f8f9fa !important;
-  color: #374151 !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
+  padding: 8px 10px !important;
+  border-radius: 7px !important;
+  border: 1px solid #DFCA96 !important;
+  background: #FFF8E6 !important;
+  color: #172B2D !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
   cursor: pointer !important;
-  transition: all 0.2s ease !important;
+  transition: all 0.18s ease !important;
   width: 100% !important;
   min-width: 110px !important;
   max-width: none !important;
   box-sizing: border-box !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   text-align: left !important;
   letter-spacing: -0.01em !important;
   white-space: nowrap !important;
@@ -487,33 +498,35 @@ input:checked + .mcp-toggle-slider:before {
 }
 
 .mcp-hover-button:hover {
-  background: #e3f2fd !important;
-  color: #1565c0 !important;
+  background: #FF8C52 !important;
+  border-color: #D95D22 !important;
+  color: #FFFDF5 !important;
   transform: scale(1.02) !important;
-  box-shadow: 0 2px 8px rgba(21, 101, 192, 0.15) !important;
+  box-shadow: 0 2px 8px rgba(255, 140, 82, 0.25) !important;
 }
 
 .mcp-hover-button:active {
   transform: scale(0.98) !important;
-  box-shadow: 0 1px 3px rgba(21, 101, 192, 0.2) !important;
 }
 
 @media (prefers-color-scheme: dark) {
   .mcp-hover-overlay {
-    background: #1f2937 !important;
-    border-color: #374151 !important;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.3), 0 3px 10px rgba(0,0,0,0.2) !important;
+    background: #FFF0C5 !important;
+    border-color: #D6BE85 !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.4), 0 3px 10px rgba(0,0,0,0.25) !important;
   }
 
   .mcp-hover-button {
-    background: #374151 !important;
-    color: #d1d5db !important;
+    background: #FFF8E6 !important;
+    border-color: #DFCA96 !important;
+    color: #172B2D !important;
   }
 
   .mcp-hover-button:hover {
-    background: #1e3a8a !important;
-    color: #93c5fd !important;
-    box-shadow: 0 2px 8px rgba(147, 197, 253, 0.2) !important;
+    background: #FF8C52 !important;
+    border-color: #D95D22 !important;
+    color: #FFFDF5 !important;
+    box-shadow: 0 2px 8px rgba(255, 140, 82, 0.3) !important;
   }
 }
 
@@ -524,12 +537,12 @@ input:checked + .mcp-toggle-slider:before {
 }
 
 .mcp-tab-row:hover {
-  background-color: #e8f0fe;
+  background-color: #F3DFAD;
 }
 
 @media (prefers-color-scheme: dark) {
   .mcp-tab-row:hover {
-    background-color: #174ea6;
+    background-color: #F3DFAD;
   }
 }
 
@@ -539,28 +552,28 @@ input:checked + .mcp-toggle-slider:before {
   width: min(360px, calc(100vw - 16px)) !important;
   display: flex !important;
   flex-direction: column !important;
-  background: #ffffff !important;
-  border: 1px solid #dadce0 !important;
+  background: #FFF0C5 !important;
+  border: 1px solid #D6BE85 !important;
   border-radius: 12px !important;
   overflow: hidden !important;
-  box-shadow: 0 12px 32px rgba(60,64,67,0.16), 0 4px 12px rgba(60,64,67,0.08), 0 1px 3px rgba(60,64,67,0.06) !important;
+  box-shadow: 0 12px 32px rgba(23,43,45,0.28), 0 4px 12px rgba(23,43,45,0.14) !important;
   z-index: 2147483646 !important;
   box-sizing: border-box !important;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 .mcp-tab-flyout--down { animation: mcp-flyout-in-down 120ms cubic-bezier(0.2,0,0.2,1) !important; transform-origin: left top !important; }
 .mcp-tab-flyout--up   { animation: mcp-flyout-in-up   120ms cubic-bezier(0.2,0,0.2,1) !important; transform-origin: left bottom !important; }
 @keyframes mcp-flyout-in-down { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes mcp-flyout-in-up   { from { opacity: 0; transform: translateY(4px);  } to { opacity: 1; transform: translateY(0); } }
-.mcp-tab-flyout input[type="checkbox"] { accent-color: #1a73e8 !important; }
+.mcp-tab-flyout input[type="checkbox"] { accent-color: #359FA0 !important; }
 .mcp-tab-flyout .mcp-tab-list { scrollbar-width: thin; }
 @media (prefers-color-scheme: dark) {
   .mcp-tab-flyout {
-    background: #2d2d2d !important;
-    border-color: #444 !important;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45), 0 4px 12px rgba(0,0,0,0.30), 0 1px 3px rgba(0,0,0,0.25) !important;
+    background: #FFF0C5 !important;
+    border-color: #D6BE85 !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45), 0 4px 12px rgba(0,0,0,0.30) !important;
   }
-  .mcp-tab-flyout input[type="checkbox"] { accent-color: #8ab4f8 !important; }
+  .mcp-tab-flyout input[type="checkbox"] { accent-color: #359FA0 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .mcp-tab-flyout { animation: none !important; } }
 `;
@@ -612,17 +625,15 @@ interface ToggleItemProps {
 }
 
 const ToggleItem: React.FC<ToggleItemProps> = ({ id, label, checked, disabled, onChange }) => {
-  const isDarkMode = useThemeDetector();
-
-  // Color scheme for toggles
+  // Always Warm Compact Studio tokens (consistent with ArtCraft AI Hub v2.8)
   const toggleTheme = {
-    itemBackground: isDarkMode ? '#2d2d2d' : '#ffffff',
-    itemBackgroundHover: isDarkMode ? '#174ea6' : '#e8f0fe',
-    itemBorderColor: isDarkMode ? '#444' : '#dadce0',
-    labelColor: isDarkMode ? '#e8eaed' : '#202124',
-    toggleBackground: isDarkMode ? '#444' : '#dadce0',
-    toggleBackgroundChecked: isDarkMode ? '#8ab4f8' : '#1a73e8',
-    toggleBackgroundDisabled: isDarkMode ? '#444' : '#dadce0',
+    itemBackground: '#FFF8E6',
+    itemBackgroundHover: '#FDF3D6',
+    itemBorderColor: '#DFCA96',
+    labelColor: '#172B2D',
+    toggleBackground: '#DFCA96',
+    toggleBackgroundChecked: '#359FA0',
+    toggleBackgroundDisabled: '#E8D7AD',
   };
 
   return (
@@ -705,32 +716,29 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
     });
   }, [instructionsState.instructions, preferences]);
 
-  // Color scheme for the popover
+  // Warm Compact Studio theme for Popover & TabPicker (matches ArtCraft AI Hub v2.8)
   const theme = {
-    // Background colors
-    mainBackground: isDarkMode ? '#2d2d2d' : '#ffffff',
-    secondaryBackground: isDarkMode ? '#2d2d2d' : '#f8f9fa',
-    buttonBackground: isDarkMode ? '#174ea6' : '#e8f0fe',
-    buttonBackgroundHover: isDarkMode ? '#8ab4f8' : '#aecbfa',
-    buttonBackgroundActive: isDarkMode ? '#8ab4f8' : '#1a73e8',
-    toggleBackground: isDarkMode ? '#444' : '#dadce0',
-    toggleBackgroundChecked: isDarkMode ? '#8ab4f8' : '#1a73e8',
-    toggleBackgroundDisabled: isDarkMode ? '#444' : '#dadce0',
+    mainBackground: '#FFF0C5',
+    secondaryBackground: '#FFF8E6',
+    buttonBackground: '#F2DEAA',
+    buttonBackgroundHover: '#F0783D',
+    buttonBackgroundActive: '#FF8C52',
+    toggleBackground: '#DFCA96',
+    toggleBackgroundChecked: '#359FA0',
+    toggleBackgroundDisabled: '#E8D7AD',
 
     // Text colors
-    primaryText: isDarkMode ? '#e8eaed' : '#202124',
-    secondaryText: isDarkMode ? '#9aa0a6' : '#5f6368',
-    disabledText: isDarkMode ? '#9aa0a6' : '#5f6368',
+    primaryText: '#172B2D',
+    secondaryText: '#546D6E',
+    disabledText: '#637877',
 
     // Border colors
-    borderColor: isDarkMode ? '#444' : '#dadce0',
-    dividerColor: isDarkMode ? '#444' : '#dadce0',
+    borderColor: '#D6BE85',
+    dividerColor: '#DBC48D',
 
     // Shadow
-    boxShadow: isDarkMode
-      ? '0 6px 24px rgba(20,20,20,0.25), 0 2px 8px rgba(20,20,20,0.15)'
-      : '0 6px 24px rgba(60,64,67,0.10), 0 2px 8px rgba(60,64,67,0.06)',
-    innerShadow: isDarkMode ? 'inset 0 1px 2px rgba(20,20,20,0.10)' : 'inset 0 1px 2px rgba(60,64,67,0.03)',
+    boxShadow: '0 12px 32px rgba(23, 43, 45, 0.28), 0 4px 12px rgba(23, 43, 45, 0.16)',
+    innerShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.22)',
   };
   useInjectStyles();
   const [state, setState] = useState<MCPToggleState>(() => {
@@ -1281,20 +1289,20 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
     <span className={adapterButtonConfig.contentClassName}>
         <img 
           src={chrome.runtime.getURL('icon-34.png')} 
-          alt="MCP Logo" 
+          alt="ArtCraft Logo" 
           className={adapterButtonConfig.iconClassName || ''}
-        style={{ width: '20px', height: '20px', borderRadius: '50%' }}
+        style={{ width: '20px', height: '20px', borderRadius: '6px' }}
         />
-      <span className={adapterButtonConfig.textClassName || ''}>MCP</span>
+      <span className={adapterButtonConfig.textClassName || ''}>ArtCraft</span>
     </span>
   ) : (
     <>
       <img 
         src={chrome.runtime.getURL('icon-34.png')} 
-        alt="MCP Logo" 
-        style={{ width: '20px', height: '20px', marginRight: '1px', verticalAlign: 'middle', borderRadius: '50%' }}
+        alt="ArtCraft Logo" 
+        style={{ width: '20px', height: '20px', marginRight: '2px', verticalAlign: 'middle', borderRadius: '6px' }}
       />
-      MCP
+      ArtCraft
     </>
   );
 
@@ -1307,8 +1315,8 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
       >
         <button
           className={buttonClassName}
-          aria-label={`MCP Settings - ${state.mcpEnabled ? 'Active' : 'Inactive'}`}
-          title={`MCP Settings - ${state.mcpEnabled ? 'Sidebar Visible' : 'Sidebar Hidden'}`}
+          aria-label={`ArtCraft Studio Bridge - ${state.mcpEnabled ? 'Active' : 'Inactive'}`}
+          title={`ArtCraft Studio Bridge - ${state.mcpEnabled ? 'Sidebar Visible' : 'Sidebar Hidden'}`}
           type="button"
           ref={buttonRef}
           onClick={() => setIsPopoverOpen(!isPopoverOpen)}>
@@ -1423,19 +1431,40 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
             }}>
             ✕
           </button>
-          {/* Toggles column */}
+          {/* Toggles column (Warm Rail #F5E2B2 matching ArtCraft AI Hub) */}
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
-              width: 160,
-              padding: '20px 12px',
-              gap: 12,
+              width: 176,
+              padding: '16px 12px',
+              gap: 8,
               borderRight: `1px solid ${theme.dividerColor}`,
-              background: theme.mainBackground,
+              background: '#F5E2B2',
               boxSizing: 'border-box',
             }}>
-            <ToggleItem id="mcp-toggle" label="MCP" checked={state.mcpEnabled} disabled={false} onChange={handleMCP} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, paddingBottom: 8, borderBottom: `1px solid ${theme.dividerColor}` }}>
+              <div style={{
+                width: 24,
+                height: 24,
+                borderRadius: 6,
+                backgroundColor: '#FF8C52',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#FFFDF5',
+                fontWeight: 800,
+                fontSize: 10,
+                flexShrink: 0,
+              }}>
+                AC
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#172B2D', lineHeight: 1.2 }}>ArtCraft Studio</div>
+                <div style={{ fontSize: 10, fontWeight: 600, color: '#287C7D' }}>MCP Bridge v2.8</div>
+              </div>
+            </div>
+            <ToggleItem id="mcp-toggle" label="MCP Bridge" checked={state.mcpEnabled} disabled={false} onChange={handleMCP} />
             <ToggleItem
               id="auto-insert-toggle"
               label="Auto Insert"
@@ -1462,30 +1491,30 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
               data-mcp-tabs-trigger="true"
               style={{
                 marginTop: 'auto',
-                padding: '10px 0',
-                fontSize: 13,
-                fontWeight: 500,
+                padding: '9px 0',
+                fontSize: 12.5,
+                fontWeight: 600,
                 borderRadius: 8,
-                border: `1px solid ${isTabPanelOpen ? theme.buttonBackgroundActive : theme.borderColor}`,
-                background: isTabPanelOpen ? theme.buttonBackground : theme.secondaryBackground,
-                color: theme.primaryText,
+                border: `1px solid ${isTabPanelOpen ? '#359FA0' : '#DFCA96'}`,
+                background: isTabPanelOpen ? '#E2F4F2' : '#FFF8E6',
+                color: isTabPanelOpen ? '#287C7D' : '#172B2D',
                 cursor: 'pointer',
                 gap: 6,
               }}
               onClick={handleTabTriggerClick}
               onMouseEnter={e => {
-                e.currentTarget.style.background = theme.buttonBackground;
+                e.currentTarget.style.background = '#F3DFAD';
                 handleTabTriggerEnter(e);
               }}
               onMouseLeave={e => {
-                e.currentTarget.style.background = isTabPanelOpen ? theme.buttonBackground : theme.secondaryBackground;
+                e.currentTarget.style.background = isTabPanelOpen ? '#E2F4F2' : '#FFF8E6';
                 handleTabTriggerLeave();
               }}
               type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }}>
                 <path d="M3 5h10v2H3V5zm0 4h10v2H3V9zm0 4h7v2H3v-2zm14-8h4v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
               </svg>
-              Tabs
+              Browser Tabs
             </button>
           </div>
           {/* Instruction panel column */}
@@ -1494,22 +1523,22 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
               display: 'flex',
               flexDirection: 'column',
               flex: 1,
-              padding: '20px 20px 16px 20px',
+              padding: '16px 20px 16px 20px',
               background: theme.mainBackground,
               boxSizing: 'border-box',
               overflow: 'auto',
             }}>
             <div
               style={{
-                fontWeight: '600',
-                fontSize: 16,
-                marginBottom: 16,
-                letterSpacing: 0.5,
+                fontWeight: 700,
+                fontSize: 14,
+                marginBottom: 12,
+                letterSpacing: 0.2,
                 color: theme.primaryText,
-                paddingBottom: 4,
+                paddingBottom: 6,
                 borderBottom: `1px solid ${theme.dividerColor}`,
               }}>
-              Instructions
+              Active Tool Instructions
             </div>
             <div
               className="mcp-instructions-container"
@@ -1519,18 +1548,18 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
                 maxHeight: 320,
                 overflowY: 'auto',
                 overflowX: 'auto',
-                margin: '0 0 20px 0',
+                margin: '0 0 14px 0',
                 whiteSpace: 'pre-wrap',
                 width: '100%',
                 boxSizing: 'border-box',
-                backgroundColor: theme.secondaryBackground,
-                color: theme.primaryText,
-                border: `1px solid ${theme.borderColor}`,
+                backgroundColor: '#172B2D',
+                color: '#D2E5E6',
+                border: '1px solid #2C4C4F',
                 boxShadow: theme.innerShadow,
               }}>
               {instructions || (
                 <div style={{ 
-                  color: theme.secondaryText, 
+                  color: '#8AD6D1', 
                   fontStyle: 'italic',
                   padding: '10px',
                   textAlign: 'center' 
@@ -1545,29 +1574,28 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
             <div
               style={{
                 display: 'flex',
-                gap: 20,
+                gap: 10,
                 justifyContent: 'space-between',
                 width: '100%',
                 marginTop: 0,
-                marginBottom: 16,
-                paddingRight: 16,
+                marginBottom: 4,
               }}>
               <button
                 className="mcp-instruction-btn"
                 style={{
                   flex: 1,
-                  padding: '12px 0',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  padding: '10px 0',
+                  fontSize: 13,
+                  fontWeight: 600,
                   borderRadius: 8,
-                  border: `1px solid ${theme.borderColor}`,
-                  background: theme.secondaryBackground,
+                  border: `1px solid #DFCA96`,
+                  background: '#FFF8E6',
                   cursor: 'pointer',
-                  color: theme.primaryText,
+                  color: '#172B2D',
                 }}
                 onClick={handleCopy}
-                onMouseEnter={e => (e.currentTarget.style.background = theme.buttonBackground)}
-                onMouseLeave={e => (e.currentTarget.style.background = theme.secondaryBackground)}
+                onMouseEnter={e => (e.currentTarget.style.background = '#FDF3D6')}
+                onMouseLeave={e => (e.currentTarget.style.background = '#FFF8E6')}
                 type="button">
                 {copyStatus}
               </button>
@@ -1575,18 +1603,18 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
                 className="mcp-instruction-btn"
                 style={{
                   flex: 1,
-                  padding: '12px 0',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  padding: '10px 0',
+                  fontSize: 13,
+                  fontWeight: 700,
                   borderRadius: 8,
-                  border: `1px solid ${theme.borderColor}`,
-                  background: theme.secondaryBackground,
+                  border: '1px solid #D95D22',
+                  background: '#FF8C52',
                   cursor: 'pointer',
-                  color: theme.primaryText,
+                  color: '#FFFDF5',
                 }}
                 onClick={handleInsert}
-                onMouseEnter={e => (e.currentTarget.style.background = theme.buttonBackground)}
-                onMouseLeave={e => (e.currentTarget.style.background = theme.secondaryBackground)}
+                onMouseEnter={e => (e.currentTarget.style.background = '#F0783D')}
+                onMouseLeave={e => (e.currentTarget.style.background = '#FF8C52')}
                 type="button">
                 {insertStatus}
               </button>
@@ -1594,18 +1622,18 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
                 className="mcp-instruction-btn"
                 style={{
                   flex: 1,
-                  padding: '12px 0',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  padding: '10px 0',
+                  fontSize: 13,
+                  fontWeight: 600,
                   borderRadius: 8,
-                  border: `1px solid ${theme.borderColor}`,
-                  background: theme.secondaryBackground,
+                  border: `1px solid #DFCA96`,
+                  background: '#FFF8E6',
                   cursor: 'pointer',
-                  color: theme.primaryText,
+                  color: '#172B2D',
                 }}
                 onClick={handleAttach}
-                onMouseEnter={e => (e.currentTarget.style.background = theme.buttonBackground)}
-                onMouseLeave={e => (e.currentTarget.style.background = theme.secondaryBackground)}
+                onMouseEnter={e => (e.currentTarget.style.background = '#FDF3D6')}
+                onMouseLeave={e => (e.currentTarget.style.background = '#FFF8E6')}
                 type="button">
                 {attachStatus}
               </button>

@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react';
 
 export const inputClass =
-  'w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition ' +
-  'focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200 ' +
-  'dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:border-neutral-500 dark:focus:ring-neutral-700';
+  'w-full rounded-md border border-[#DFCA96] bg-[#FFFDF5] px-3 py-2 text-sm text-[#172B2D] placeholder:text-[#637877] outline-none transition ' +
+  'focus:border-[#359FA0] focus:ring-2 focus:ring-[#359FA0]/25';
 
 export const buttonClass =
-  'inline-flex items-center justify-center rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium ' +
-  'text-neutral-800 transition hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-300 ' +
-  'disabled:cursor-not-allowed disabled:opacity-50 ' +
-  'dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 dark:focus:ring-neutral-600';
+  'inline-flex items-center justify-center rounded-md border border-[#DFCA96] bg-[#FFF8E6] px-3 py-1.5 text-sm font-medium ' +
+  'text-[#172B2D] transition hover:bg-[#FDF3D6] focus:outline-none focus:ring-2 focus:ring-[#359FA0]/30 ' +
+  'disabled:cursor-not-allowed disabled:opacity-50';
 
 export const Card = ({
   title,
@@ -20,20 +18,20 @@ export const Card = ({
   description?: string;
   children: ReactNode;
 }) => (
-  <section className="rounded-xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-    <div className="border-b border-neutral-100 px-5 py-3.5 dark:border-neutral-800">
-      <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{title}</h2>
-      {description ? <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{description}</p> : null}
+  <section className="overflow-hidden rounded-xl border border-[#D6BE85] bg-[#FFF8E6] shadow-sm">
+    <div className="border-b border-[#DFCA96] bg-[#F3DFAD] px-5 py-3.5">
+      <h2 className="text-sm font-bold text-[#172B2D]">{title}</h2>
+      {description ? <p className="mt-0.5 text-xs text-[#3D5557]">{description}</p> : null}
     </div>
-    <div className="flex flex-col gap-6 p-5">{children}</div>
+    <div className="flex flex-col gap-5 p-5">{children}</div>
   </section>
 );
 
 export const Field = ({ label, hint, children }: { label: string; hint?: ReactNode; children?: ReactNode }) => (
   <div className="flex flex-1 flex-col gap-2">
     <div className="flex flex-col gap-0.5">
-      <span className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{label}</span>
-      {hint ? <span className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{hint}</span> : null}
+      <span className="text-sm font-semibold text-[#172B2D]">{label}</span>
+      {hint ? <span className="text-xs leading-relaxed text-[#546D6E]">{hint}</span> : null}
     </div>
     {children}
   </div>
@@ -58,12 +56,12 @@ export const Toggle = ({
     disabled={disabled}
     onClick={() => onChange(!checked)}
     className={
-      'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-neutral-900 ' +
-      (checked ? 'bg-neutral-900 dark:bg-neutral-100' : 'bg-neutral-300 dark:bg-neutral-700')
+      'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus:ring-2 focus:ring-[#359FA0]/40 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ' +
+      (checked ? 'bg-[#359FA0]' : 'bg-[#DFCA96]')
     }>
     <span
       className={
-        'inline-block h-5 w-5 transform rounded-full bg-white shadow transition dark:bg-neutral-900 ' +
+        'inline-block h-5 w-5 transform rounded-full bg-[#FFFDF5] shadow transition ' +
         (checked ? 'translate-x-5' : 'translate-x-0.5')
       }
     />
@@ -90,13 +88,13 @@ export const RadioGroup = <T extends string>({
     {options.map(opt => (
       <label
         key={opt.value}
-        className="flex cursor-pointer items-center gap-2.5 text-sm text-neutral-800 dark:text-neutral-200">
+        className="flex cursor-pointer items-center gap-2.5 text-sm text-[#172B2D]">
         <input
           type="radio"
           name={name}
           checked={value === opt.value}
           onChange={() => onChange(opt.value)}
-          className="h-4 w-4 accent-neutral-900 dark:accent-neutral-100"
+          className="h-4 w-4 accent-[#359FA0]"
         />
         {opt.label}
       </label>
@@ -108,15 +106,14 @@ export const SavedTag = ({ show }: { show: boolean }) => (
   <span
     aria-live="polite"
     className={
-      'text-xs font-medium text-green-600 transition-opacity duration-300 dark:text-green-400 ' +
+      'text-xs font-bold text-[#287C7D] transition-opacity duration-300 ' +
       (show ? 'opacity-100' : 'opacity-0')
     }>
-    Saved
+    Saved ✓
   </span>
 );
 
 export const primaryButtonClass =
-  'inline-flex items-center justify-center rounded-md border border-neutral-900 bg-neutral-900 px-3 py-1.5 text-sm font-medium ' +
-  'text-white transition hover:bg-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-300 ' +
-  'disabled:cursor-not-allowed disabled:opacity-50 ' +
-  'dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300 dark:focus:ring-neutral-600';
+  'inline-flex items-center justify-center rounded-md border border-[#D95D22] bg-[#FF8C52] px-3.5 py-1.5 text-sm font-semibold ' +
+  'text-[#FFFDF5] transition hover:bg-[#F0783D] focus:outline-none focus:ring-2 focus:ring-[#FF8C52]/40 ' +
+  'disabled:cursor-not-allowed disabled:opacity-50';

@@ -260,6 +260,16 @@ export class AdapterConfigManager {
           ...remoteConfig.selectors
         };
 
+    // Preserve local Gemini submitButton selectors (Indonesian + 2026 UI) so remote config cannot clobber them
+    if (adapterName.toLowerCase() === 'gemini') {
+      const mergedSubmit = [defaultConfig.selectors.submitButton, remoteConfig.selectors?.submitButton]
+        .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+        .join(', ');
+      if (mergedSubmit) {
+        selectors.submitButton = mergedSubmit;
+      }
+    }
+
     // Build UI section with granular override support
     const ui = shouldOverrideUIAll && remoteConfig.ui
       ? this.validateAndSanitizeUI(remoteConfig.ui, defaultConfig.ui)

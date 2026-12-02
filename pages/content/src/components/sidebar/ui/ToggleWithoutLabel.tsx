@@ -42,21 +42,17 @@ const ToggleWithoutLabel: React.FC<ToggleWithoutLabelProps> = ({
         onClick={handleChange}
         className={cn(
           'relative inline-flex flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out',
-          'border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-background',
+          'border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-[#359FA0]/40 focus:ring-offset-1',
           toggleSize[size].container,
-          checked
-            ? 'bg-indigo-600 dark:bg-indigo-500 border-transparent'
-            : 'bg-slate-300 dark:bg-slate-700 border-transparent',
+          checked ? 'bg-[#359FA0] border-transparent' : 'bg-[#DFCA96] border-transparent',
         )}>
         <span className="sr-only">{label}</span>
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none inline-block transform rounded-full shadow ring-0 transition duration-200 ease-in-out',
+            'pointer-events-none inline-block transform rounded-full shadow ring-0 transition duration-200 ease-in-out bg-[#FFFDF5] border-none',
             toggleSize[size].circle,
-            checked
-              ? `${toggleSize[size].translate} bg-white dark:bg-white border-none`
-              : 'translate-x-0 bg-white dark:bg-slate-400 border-none',
+            checked ? toggleSize[size].translate : 'translate-x-0',
           )}
         />
       </button>

@@ -11,7 +11,7 @@ import { buttonClass, Card, Field, inputClass, primaryButtonClass, RadioGroup, S
 import { removeFullAccess, requestDataConsent, requestFullAccess, useDataConsent, useFullAccess } from '@src/access';
 import { getConnectionStatus, getServerConfig, updateServerConfig, type ConnectionType } from '@src/mcp';
 
-const caution = 'text-xs leading-relaxed text-amber-600 dark:text-amber-500';
+const caution = 'text-xs leading-relaxed text-[#D95D22] font-medium';
 
 const useSavedFlash = () => {
   const [saved, setSaved] = useState(false);
@@ -46,8 +46,8 @@ const ToggleRow = ({
 const StatusDot = ({ state }: { state: boolean | null }) => (
   <span
     className={
-      'inline-block h-2 w-2 shrink-0 rounded-full ' +
-      (state === null ? 'bg-neutral-400' : state ? 'bg-green-500' : 'bg-amber-500')
+      'inline-block h-2.5 w-2.5 shrink-0 rounded-full ' +
+      (state === null ? 'bg-[#869998]' : state ? 'bg-[#359FA0]' : 'bg-[#FF8C52]')
     }
   />
 );
@@ -145,14 +145,19 @@ const OptionsInner = () => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
-      <div className="mx-auto flex max-w-[680px] flex-col gap-6 px-5 py-10">
-        <header className="flex items-center justify-between">
+    <div className="min-h-screen bg-[#FFF0C5] text-[#172B2D]">
+      <div className="mx-auto flex max-w-[720px] flex-col gap-5 px-5 py-8">
+        <header className="flex items-center justify-between rounded-xl border border-[#D6BE85] bg-[#F2DEAA] px-5 py-3.5 shadow-sm">
           <div className="flex items-center gap-3">
-            <img src="/icon-34.png" alt="" className="h-8 w-8" />
+            <img src="/icon-34.png" alt="ArtCraft Studio" className="h-9 w-9 rounded-lg shadow-sm" />
             <div>
-              <h1 className="text-lg font-semibold">MCP SuperAssistant</h1>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">Settings · v{version}</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-bold text-[#172B2D]">ArtCraft Studio — MCP Bridge</h1>
+                <span className="rounded bg-[#359FA0] px-1.5 py-0.5 text-[10px] font-bold text-[#FFFDF5]">
+                  v{version}
+                </span>
+              </div>
+              <p className="text-xs text-[#3D5557]">Warm Compact Studio Settings & Browser Bridge Controls</p>
             </div>
           </div>
           <SavedTag show={saved} />
@@ -161,21 +166,21 @@ const OptionsInner = () => {
         {/* 1. Browser access: the Chrome permission first, then what the AI may do with it */}
         <Card
           title="Browser access"
-          description="Lets SuperAssistant read your open tabs when you attach them or allow the AI to.">
+          description="Lets ArtCraft Studio read your open tabs when you attach them or allow the AI to use browser tools.">
           <div
             className={
               'flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 ' +
               (hasAccess
-                ? 'border-green-200 bg-green-50 dark:border-green-900/60 dark:bg-green-950/30'
-                : 'border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/30')
+                ? 'border-[#B6DFDC] bg-[#E2F4F2]'
+                : 'border-[#DFCA96] bg-[#FDF3D6]')
             }>
             <div className="flex items-center gap-2.5">
               <StatusDot state={hasAccess} />
               <div>
-                <p className="text-sm font-medium">
+                <p className="text-sm font-semibold text-[#172B2D]">
                   {hasAccess === null ? 'Checking…' : hasAccess ? 'Access allowed' : 'Access not allowed'}
                 </p>
-                <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                <p className="text-xs text-[#3D5557]">
                   {hasAccess
                     ? 'Tabs can be read. Sites in the block list below stay off limits.'
                     : 'Your browser will ask you to confirm. Needed to attach tabs or use browser tools.'}
@@ -231,12 +236,12 @@ const OptionsInner = () => {
                 {settings.domainDenylist.map(host => (
                   <li
                     key={host}
-                    className="flex items-center gap-1.5 rounded-full bg-neutral-200 py-1 pl-3 pr-1.5 text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+                    className="flex items-center gap-1.5 rounded-full border border-[#DFCA96] bg-[#FDF3D6] py-1 pl-3 pr-1.5 text-xs font-medium text-[#172B2D]">
                     {host}
                     <button
                       type="button"
                       aria-label={`Remove ${host}`}
-                      className="flex h-4 w-4 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-300 hover:text-neutral-800 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
+                      className="flex h-4 w-4 items-center justify-center rounded-full text-[#546D6E] hover:bg-[#FF8C52] hover:text-[#FFFDF5]"
                       onClick={() => update({ domainDenylist: settings.domainDenylist.filter(h => h !== host) })}>
                       ×
                     </button>
@@ -248,7 +253,7 @@ const OptionsInner = () => {
         </Card>
 
         {/* 2. MCP server */}
-        <Card title="MCP server" description="Where SuperAssistant finds your tools, usually the local proxy.">
+        <Card title="ArtCraft MCP Bridge Server" description="Where ArtCraft Studio finds your tools, usually ArtCraft AI Hub on port 3006.">
           <Field label="Server URL">
             <div className="flex items-center gap-3">
               <input
@@ -257,7 +262,7 @@ const OptionsInner = () => {
                 value={uri}
                 onChange={e => setUri(e.target.value)}
               />
-              <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-neutral-500 dark:text-neutral-400">
+              <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DFCA96] bg-[#FFFDF5] px-2.5 py-1 text-xs font-semibold text-[#172B2D]">
                 <StatusDot state={connected} />
                 {connected === null ? 'Unknown' : connected ? 'Connected' : 'Disconnected'}
               </span>
@@ -272,7 +277,7 @@ const OptionsInner = () => {
           </Field>
           <div className="flex items-center gap-3">
             <button type="button" className={primaryButtonClass} onClick={saveServer}>
-              Save
+              Save & Apply
             </button>
             <SavedTag show={mcpSaved} />
             {mcpErr ? <span className={caution}>{mcpErr}</span> : null}
@@ -283,7 +288,7 @@ const OptionsInner = () => {
         <Card title="Page capture" description="Send the page you are on to an AI chat with a keyboard shortcut.">
           <Field label="Shortcut">
             <div className="flex items-center gap-3">
-              <kbd className="rounded-md border border-neutral-300 bg-neutral-100 px-2.5 py-1 font-mono text-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+              <kbd className="rounded-md border border-[#DFCA96] bg-[#FDF3D6] px-2.5 py-1 font-mono text-xs font-semibold text-[#172B2D]">
                 {shortcut === null ? '…' : shortcut || 'Not set'}
               </kbd>
               <button
@@ -339,15 +344,15 @@ const OptionsInner = () => {
           />
 
           <details className="group">
-            <summary className="cursor-pointer select-none text-sm font-medium text-neutral-800 dark:text-neutral-200">
+            <summary className="cursor-pointer select-none text-sm font-semibold text-[#287C7D] hover:text-[#359FA0]">
               Message template
             </summary>
             <div className="mt-3 flex flex-col gap-2">
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
+              <span className="text-xs text-[#546D6E]">
                 Placeholders: <code>{'{title}'}</code> <code>{'{url}'}</code> <code>{'{content}'}</code>
               </span>
               <textarea
-                className={`${inputClass} min-h-[140px] resize-y font-mono text-xs`}
+                className="min-h-[140px] w-full resize-y rounded-md border border-[#2C4C4F] bg-[#172B2D] p-3 font-mono text-xs text-[#D2E5E6] outline-none focus:border-[#359FA0]"
                 value={settings.captureTemplate}
                 onChange={e => update({ captureTemplate: e.target.value })}
                 spellCheck={false}
@@ -376,8 +381,8 @@ const OptionsInner = () => {
             }}
           />
           {dataConsent === false && telemetrySettings.enabled ? (
-            <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800">
-              <span className="text-neutral-600 dark:text-neutral-300">
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-[#DFCA96] bg-[#FDF3D6] p-3 text-sm">
+              <span className="text-[#3D5557]">
                 Firefox has not been given permission to share these statistics, so nothing is sent.
               </span>
               <button type="button" className={primaryButtonClass} onClick={() => void requestDataConsent()}>
@@ -392,7 +397,7 @@ const OptionsInner = () => {
 };
 
 const Options = () => (
-  <Suspense fallback={<div className="min-h-screen bg-neutral-50 dark:bg-neutral-950" />}>
+  <Suspense fallback={<div className="min-h-screen bg-[#FFF0C5]" />}>
     <OptionsInner />
   </Suspense>
 );

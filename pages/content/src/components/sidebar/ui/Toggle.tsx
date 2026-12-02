@@ -36,23 +36,21 @@ const Toggle: React.FC<ToggleProps> = ({ label, checked, onChange, className, si
         onClick={handleChange}
         className={cn(
           'relative inline-flex flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out',
-          'border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-background',
+          'border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-[#359FA0]/40 focus:ring-offset-1',
           toggleSize[size].container,
-          checked ? 'bg-slate-900 dark:bg-slate-50' : 'bg-slate-200 dark:bg-slate-700',
+          checked ? 'bg-[#359FA0]' : 'bg-[#DFCA96]',
         )}>
         <span className="sr-only">{label}</span>
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none inline-block transform rounded-full shadow ring-0 transition duration-200 ease-in-out',
+            'pointer-events-none inline-block transform rounded-full shadow ring-0 transition duration-200 ease-in-out bg-[#FFFDF5]',
             toggleSize[size].circle,
-            checked
-              ? `${toggleSize[size].translate} bg-white dark:bg-slate-900`
-              : 'translate-x-0 bg-white dark:bg-slate-900',
+            checked ? toggleSize[size].translate : 'translate-x-0',
           )}
         />
       </button>
-      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</span>
+      <span className="text-sm font-medium text-[#172B2D]">{label}</span>
     </div>
   );
 };

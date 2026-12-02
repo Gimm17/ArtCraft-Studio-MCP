@@ -18,18 +18,18 @@ const ConsentBanner = () => {
   };
 
   return (
-    <div className="rounded-md border border-slate-200 dark:border-slate-700 p-2.5 text-xs text-slate-600 dark:text-slate-300 space-y-2">
-      <p>Help improve MCP SuperAssistant by sharing anonymous usage counts. No chats or page content.</p>
+    <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] p-2.5 text-xs text-[#172B2D] space-y-2">
+      <p>Help improve ArtCraft Studio Bridge by sharing anonymous usage counts. No chats or page content.</p>
       <div className="flex justify-end gap-2">
         <button
           type="button"
-          className="px-2 py-1 rounded text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
+          className="px-2.5 py-1 rounded border border-[#DFCA96] bg-[#FFFDF5] text-[#546D6E] hover:text-[#172B2D] hover:bg-[#FDF3D6]"
           onClick={() => close('telemetry:consent-dismiss')}>
           No thanks
         </button>
         <button
           type="button"
-          className="px-2 py-1 rounded bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
+          className="px-2.5 py-1 rounded bg-[#FF8C52] hover:bg-[#F0783D] text-[#FFFDF5] font-semibold"
           onClick={() => close('telemetry:request-consent')}>
           Allow
         </button>

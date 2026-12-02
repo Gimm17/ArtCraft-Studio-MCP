@@ -70,7 +70,7 @@ interface CaptureOptions {
 function labelFor(source: ChipSource | undefined, text: string): string {
   switch (source) {
     case 'instructions':
-      return 'MCP Instructions';
+      return 'ArtCraft Instructions';
     case 'tool-result': {
       const m = text.match(/<function_result call_id="(\d+)"/);
       return m ? `Tool result #${m[1]}` : 'Tool result';
@@ -85,7 +85,7 @@ function labelFor(source: ChipSource | undefined, text: string): string {
     default: {
       // Heuristic chain (sidebar + render_prescript callers can't pass a source).
       const lower = text.toLowerCase();
-      if (lower.includes('[start fresh session from here]') || lower.includes('<system>')) return 'MCP Instructions';
+      if (lower.includes('[start fresh session from here]') || lower.includes('<system>')) return 'ArtCraft Instructions';
       const fr = text.match(/<function_result call_id="(\d+)"/);
       if (fr) return `Tool result #${fr[1]}`;
       const tabs = text.match(/^Attached (\d+) browser tabs?/);
@@ -117,11 +117,11 @@ const EYE_ICON =
 
 // rgb triples so CSS can tint them: rgb(var(--accent) / <alpha>).
 const ACCENTS: Record<ChipSource, string> = {
-  instructions: '99 102 241', // indigo
-  'tool-result': '16 185 129', // emerald
-  'tab-content': '14 165 233', // sky
-  capture: '245 158 11', // amber
-  unknown: '100 116 139', // slate
+  instructions: '53 159 160', // teal #359FA0
+  'tool-result': '255 140 82', // coral #FF8C52
+  'tab-content': '40 124 125', // deep teal #287C7D
+  capture: '240 120 61', // warm coral #F0783D
+  unknown: '84 109 110', // muted ink #546D6E
 };
 
 // Defaults are neutral light-theme values; the sampled host tokens (--host-*, --chip-*) set on the

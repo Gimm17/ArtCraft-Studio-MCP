@@ -97,10 +97,20 @@ export class AutomationService {
   private static instance: AutomationService | null = null;
   private isInitialized = false;
   private eventListener: ((event: Event) => void) | null = null;
+  private manualSendKeyListener: ((event: KeyboardEvent) => void) | null = null;
+  private manualSendClickListener: ((event: MouseEvent) => void) | null = null;
+  private resetGuardListener: (() => void) | null = null;
+  private queryGuardListener: (() => void) | null = null;
   // Coalesced auto-submit: one message can produce N tool results (multi-call).
   // We submit ONCE after the whole batch settles instead of once per result.
   private pendingSubmitTimer: number | null = null;
   private submitDeferStart = 0;
+
+  // Auto-Pilot Loop Guard: cap consecutive auto-submits per user prompt
+  private readonly MAX_CONSECUTIVE_AUTO_SUBMITS = 6;
+  private consecutiveAutoSubmits = 0;
+  private loopGuardPaused = false;
+  private insertedResultSignatures = new Set<string>();
 
   // Private constructor for singleton pattern
   private constructor() {}
@@ -133,6 +143,9 @@ export class AutomationService {
     // Set up event listener for tool execution completion
     this.setupToolExecutionListener();
 
+    // Set up Loop Guard listeners for manual prompt resets & sidebar sync
+    this.setupLoopGuardListeners();
+
     // Listen for MCP state changes to update automation availability
     this.setupMCPStateListener();
 
@@ -159,9 +172,87 @@ export class AutomationService {
       document.removeEventListener('mcp:tool-execution-complete', this.eventListener);
       this.eventListener = null;
     }
+    this.teardownLoopGuardListeners();
 
     this.isInitialized = false;
     logger.debug('[AutomationService] Automation service cleaned up');
+  }
+
+  private emitLoopGuardState(): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(
+      new CustomEvent('artcraft:loop-guard-updated', {
+        detail: {
+          count: this.consecutiveAutoSubmits,
+          max: this.MAX_CONSECUTIVE_AUTO_SUBMITS,
+          paused: this.loopGuardPaused,
+        },
+      }),
+    );
+  }
+
+  public resetLoopGuard(): void {
+    this.insertedResultSignatures.clear();
+    if (this.consecutiveAutoSubmits !== 0 || this.loopGuardPaused) {
+      this.consecutiveAutoSubmits = 0;
+      this.loopGuardPaused = false;
+      this.emitLoopGuardState();
+    }
+  }
+
+  private setupLoopGuardListeners(): void {
+    this.teardownLoopGuardListeners();
+
+    this.manualSendKeyListener = (e: KeyboardEvent) => {
+      if (!e.isTrusted || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.isContentEditable || target.tagName === 'TEXTAREA' || target.closest('.ql-editor'))) {
+        this.resetLoopGuard();
+      }
+    };
+
+    this.manualSendClickListener = (e: MouseEvent) => {
+      if (!e.isTrusted) return;
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest?.('button') as HTMLButtonElement | null;
+      if (!btn) return;
+      const label = `${btn.getAttribute('aria-label') || ''} ${btn.className || ''}`;
+      if (/kirim|send|submit/i.test(label)) {
+        this.resetLoopGuard();
+      }
+    };
+
+    this.resetGuardListener = () => {
+      this.resetLoopGuard();
+    };
+
+    this.queryGuardListener = () => {
+      this.emitLoopGuardState();
+    };
+
+    document.addEventListener('keydown', this.manualSendKeyListener, true);
+    document.addEventListener('click', this.manualSendClickListener, true);
+    window.addEventListener('artcraft:reset-loop-guard', this.resetGuardListener);
+    window.addEventListener('artcraft:query-loop-guard', this.queryGuardListener);
+  }
+
+  private teardownLoopGuardListeners(): void {
+    if (this.manualSendKeyListener) {
+      document.removeEventListener('keydown', this.manualSendKeyListener, true);
+      this.manualSendKeyListener = null;
+    }
+    if (this.manualSendClickListener) {
+      document.removeEventListener('click', this.manualSendClickListener, true);
+      this.manualSendClickListener = null;
+    }
+    if (this.resetGuardListener) {
+      window.removeEventListener('artcraft:reset-loop-guard', this.resetGuardListener);
+      this.resetGuardListener = null;
+    }
+    if (this.queryGuardListener) {
+      window.removeEventListener('artcraft:query-loop-guard', this.queryGuardListener);
+      this.queryGuardListener = null;
+    }
   }
 
   /**
@@ -383,6 +474,17 @@ export class AutomationService {
       
       // Handle text insertion
       else if (detail.result && insertText) {
+        const sig = `${detail.callId || ''}::${detail.functionName || ''}::${detail.result}`;
+        if (this.insertedResultSignatures.has(sig)) {
+          logger.debug('[AutomationService] Skipping duplicate auto-insert for already-inserted result');
+          return false;
+        }
+        this.insertedResultSignatures.add(sig);
+        if (this.insertedResultSignatures.size > 100) {
+          const first = this.insertedResultSignatures.values().next().value;
+          if (first) this.insertedResultSignatures.delete(first);
+        }
+
         logger.debug('[AutomationService] Auto inserting text result');
         
         try {
@@ -441,20 +543,24 @@ export class AutomationService {
 
     const baseDelay = 1000 + (autoSubmitDelay || 0) * 1000;
 
-    const check = () => {
-      const running = !!document.querySelector('.function-block.exec-running');
-      const pending = ((window as any).__mcpExecPending || 0) > 0;
-      const streaming = !!document.querySelector('.function-block.function-loading');
+    const getLatestResponseScope = (): ParentNode => {
+      const blocks = document.querySelectorAll('.function-block');
+      const lastBlock = blocks.length > 0 ? blocks[blocks.length - 1] : null;
+      const container = lastBlock?.closest(
+        'model-response, message-content, .model-response-text, .response-container, [data-message-author-role="assistant"], article, .conversation-turn',
+      );
+      return container || document;
+    };
 
-      // Expected-vs-done: a card is "done" once its result body is rendered.
-      // Only count a panel toward "expected" if its block actually ENTERED execution
-      // (exec-running/success/error or still function-loading). A deduped, never-run
-      // card renders a panel that stays empty forever and carries none of those
-      // classes — excluding it stops that stale panel poisoning the gate and holding
-      // the submit hostage until the 60s cap. A just-finished card (exec-success set
-      // before its body inserts) is still counted-not-done, so no-skip is preserved;
-      // historical cards carry both class + body and cancel out.
-      const panels = document.querySelectorAll('.function-results-panel[data-call-id]');
+    const check = () => {
+      const scope = getLatestResponseScope();
+      const running = !!scope.querySelector('.function-block.exec-running');
+      const pending = ((window as any).__mcpExecPending || 0) > 0;
+      const streaming = !!scope.querySelector('.function-block.function-loading');
+
+      // Scope Expected-vs-done to the latest assistant response so stale cards
+      // from earlier turns in long threads cannot stall auto-submit.
+      const panels = scope.querySelectorAll('.function-results-panel[data-call-id]');
       let expected = 0;
       let done = 0;
       panels.forEach(p => {
@@ -467,12 +573,11 @@ export class AutomationService {
           block.classList.contains('function-loading')
         );
         if (hasBody) done++;
-        if (active || hasBody) expected++; // || hasBody keeps done <= expected invariant
+        if (active || hasBody) expected++;
       });
       const resultsPending = done < expected;
 
-      // ponytail: hard cap so a stuck spinner / un-run manual card can't hold the reply hostage
-      const deferredTooLong = Date.now() - this.submitDeferStart > 60000;
+      const deferredTooLong = Date.now() - this.submitDeferStart > 15000;
 
       if ((running || pending || streaming || resultsPending) && !deferredTooLong) {
         this.pendingSubmitTimer = window.setTimeout(check, 500);
@@ -494,11 +599,6 @@ export class AutomationService {
     const preferences = await storeRefs.getUserPreferences?.();
     const delay = preferences?.autoSubmitDelay || 0;
 
-    if (delay > 0) {
-      logger.debug(`Auto Submit: Waiting ${delay} seconds before submission`);
-      await new Promise(resolve => setTimeout(resolve, delay * 1000));
-    }
-
     logger.debug('[AutomationService] Handling auto submit', { appliedDelay: delay });
 
     try {
@@ -517,8 +617,20 @@ export class AutomationService {
 
       logger.debug('[AutomationService] Using adapter for auto submit:', activePlugin.name);
 
+      // Loop Guard: stop after 6 consecutive auto-submits until user sends manually or resets
+      if (this.consecutiveAutoSubmits >= this.MAX_CONSECUTIVE_AUTO_SUBMITS) {
+        this.loopGuardPaused = true;
+        this.emitLoopGuardState();
+        logger.warn(`[AutomationService] Loop Guard paused after ${this.MAX_CONSECUTIVE_AUTO_SUBMITS} consecutive auto-submits`);
+        return false;
+      }
+
       // Add a small delay to ensure any prior insertion/attachment has settled in the UI
       await new Promise(resolve => setTimeout(resolve, 800));
+
+      this.consecutiveAutoSubmits += 1;
+      this.loopGuardPaused = false;
+      this.emitLoopGuardState();
 
       try {
         const success = await submitForm();

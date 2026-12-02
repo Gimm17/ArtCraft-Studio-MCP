@@ -48,14 +48,14 @@ const ToolItem: React.FC<ToolItemProps> = ({ tool, isEnabled, expanded, onToggle
   const displayName = tool.displayName || tool.name;
 
   return (
-    <div className="border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+    <div className="border-b border-[#E8D7AD] last:border-b-0">
       <div
-        className="flex items-center gap-2 px-3 py-2 cursor-pointer transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+        className="flex items-center gap-2 px-3 py-1.5 cursor-pointer transition-colors duration-150 hover:bg-[#FDF3D6]"
         onClick={onToggleExpand}>
         <Icon
           name="chevron-right"
           size="sm"
-          className={cn('text-slate-400 transition-transform', expanded ? 'rotate-90' : '')}
+          className={cn('text-[#546D6E] transition-transform', expanded ? 'rotate-90' : '')}
         />
         <input
           type="checkbox"
@@ -65,24 +65,24 @@ const ToolItem: React.FC<ToolItemProps> = ({ tool, isEnabled, expanded, onToggle
             onToggleEnabled();
           }}
           onClick={e => e.stopPropagation()}
-          className="h-4 w-4 rounded accent-indigo-600"
+          className="h-3.5 w-3.5 rounded accent-[#359FA0]"
         />
         <span
           className={cn(
-            'text-sm',
-            isEnabled ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500',
+            'text-xs font-medium',
+            isEnabled ? 'text-[#172B2D]' : 'text-[#637877]',
           )}>
           {displayName}
         </span>
       </div>
 
       {expanded && (
-        <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800/40">
+        <div className="px-3 py-2 bg-[#FDF3D6] border-t border-[#E8D7AD]">
           {tool.description && (
-            <p className="mb-2 text-xs text-slate-600 dark:text-slate-300">{tool.description}</p>
+            <p className="mb-2 text-xs text-[#3D5557]">{tool.description}</p>
           )}
-          <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">Schema</div>
-          <pre className="text-[11px] font-mono p-2 rounded-md max-h-48 overflow-y-auto whitespace-pre-wrap bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+          <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#287C7D]">Schema</div>
+          <pre className="text-[11px] font-mono p-2 rounded-md max-h-48 overflow-y-auto whitespace-pre-wrap bg-[#172B2D] text-[#D2E5E6] border border-[#2C4C4F]">
             {(() => {
               try {
                 const schema = (tool as any).schema || (tool as any).input_schema;
@@ -282,20 +282,20 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
   return (
     <div>
       {/* Sticky toolbar: search + refresh, then count + bulk actions */}
-      <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 pt-1 pb-2 space-y-2">
-        <div className="flex items-center gap-2">
+      <div className="sticky top-0 z-10 bg-[#FFF0C5] pt-0.5 pb-2 space-y-2">
+        <div className="flex items-center gap-1.5">
           <div className="relative flex-1">
             <Icon
               name="search"
               size="sm"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#637877]"
             />
             <input
               type="text"
               placeholder="Search tools..."
               value={searchTerm}
               onChange={handleSearchChange}
-              className="w-full h-8 pl-8 pr-2 text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+              className="w-full h-8 pl-8 pr-2 text-xs rounded-md border border-[#DFCA96] bg-[#FFF8E6] text-[#172B2D] placeholder:text-[#637877] focus:outline-none focus:border-[#359FA0]"
             />
           </div>
           <button
@@ -303,26 +303,26 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
             disabled={isRefreshing}
             aria-label="Refresh tools"
             title="Refresh tools"
-            className="h-8 w-8 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors duration-150 disabled:opacity-50">
+            className="h-8 w-8 flex items-center justify-center rounded-md border border-[#DFCA96] bg-[#FFF8E6] text-[#3D5557] hover:text-[#172B2D] hover:bg-[#FDF3D6] transition-colors duration-150 disabled:opacity-50">
             <Icon name="refresh" size="sm" className={cn(isRefreshing ? 'animate-spin' : '')} />
           </button>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-          <span>
+        <div className="flex items-center justify-between text-xs text-[#546D6E] tabular-nums">
+          <span className="font-medium">
             {enabledCount} of {totalToolsCount} enabled
           </span>
           <div className="flex items-center gap-3">
             <button
               onClick={handleEnableAll}
               disabled={isRefreshing || isLoadingEnablement || totalToolsCount === 0}
-              className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-50 disabled:no-underline">
+              className="font-semibold text-[#287C7D] hover:text-[#359FA0] hover:underline disabled:opacity-50 disabled:no-underline">
               Enable all
             </button>
             <button
               onClick={handleDisableAll}
               disabled={isRefreshing || isLoadingEnablement || totalToolsCount === 0}
-              className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-50 disabled:no-underline">
+              className="font-semibold text-[#D95D22] hover:text-[#FF8C52] hover:underline disabled:opacity-50 disabled:no-underline">
               Disable all
             </button>
           </div>
@@ -330,29 +330,29 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
       </div>
 
       {(isRefreshing || isLoadingEnablement) && (
-        <div className="flex items-center justify-center gap-2 py-8 text-slate-500 dark:text-slate-400">
-          <Icon name="refresh" className="w-5 h-5 animate-spin" />
+        <div className="flex items-center justify-center gap-2 py-8 text-[#546D6E]">
+          <Icon name="refresh" className="w-5 h-5 animate-spin text-[#359FA0]" />
           <span className="text-sm">{isRefreshing ? 'Refreshing tools...' : 'Loading tool preferences...'}</span>
         </div>
       )}
 
       {!isRefreshing && !isLoadingEnablement && totalToolsCount === 0 && (
-        <div className="text-center py-8 text-slate-500 dark:text-slate-400">
+        <div className="text-center py-8 text-[#546D6E]">
           {searchTerm ? (
             <>
-              <Icon name="search" className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm">No tools match your search</p>
+              <Icon name="search" className="w-8 h-8 mx-auto mb-2 text-[#D6BE85]" />
+              <p className="text-sm font-medium text-[#172B2D]">No tools match your search</p>
               <p className="text-xs mt-1">Try a different search term</p>
             </>
           ) : (
             <>
-              <Icon name="box" className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm">{!isLoaded ? 'Loading tools...' : 'No tools available'}</p>
+              <Icon name="box" className="w-8 h-8 mx-auto mb-2 text-[#D6BE85]" />
+              <p className="text-sm font-medium text-[#172B2D]">{!isLoaded ? 'Loading tools...' : 'No tools available'}</p>
               <p className="text-xs mt-1">
                 {isLoaded ? (
                   <>
-                    Check your server connection or{' '}
-                    <button onClick={handleRefresh} className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Check your bridge connection or{' '}
+                    <button onClick={handleRefresh} className="text-[#287C7D] font-semibold hover:underline">
                       refresh
                     </button>
                   </>
@@ -374,15 +374,15 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
             const groupExpanded = searchTerm.trim() !== '' || expandedGroups.has(serverName);
 
             return (
-              <div key={serverName} className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+              <div key={serverName} className="border border-[#D6BE85] rounded-lg overflow-hidden bg-[#FFF8E6]">
                 {/* Group Header */}
                 <div
-                  className="flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-800/50 cursor-pointer select-none"
+                  className="flex items-center gap-2 px-3 py-2 bg-[#F3DFAD] border-b border-[#DFCA96]/60 cursor-pointer select-none"
                   onClick={() => toggleGroupExpansion(serverName)}>
                   <Icon
                     name="chevron-right"
                     size="sm"
-                    className={cn('text-slate-400 transition-transform', groupExpanded ? 'rotate-90' : '')}
+                    className={cn('text-[#3D5557] transition-transform', groupExpanded ? 'rotate-90' : '')}
                   />
                   <input
                     type="checkbox"
@@ -392,17 +392,17 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
                     }}
                     onChange={() => handleToggleGroup(serverName, tools)}
                     onClick={e => e.stopPropagation()}
-                    className="h-4 w-4 rounded accent-indigo-600"
+                    className="h-3.5 w-3.5 rounded accent-[#359FA0]"
                   />
-                  <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{serverName}</span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                    · {tools.filter(t => isToolEnabled(t.originalName || t.name)).length}/{tools.length}
+                  <span className="text-xs font-bold text-[#172B2D]">{serverName}</span>
+                  <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#E2F4F2] text-[#287C7D] border border-[#B6DFDC] tabular-nums">
+                    {tools.filter(t => isToolEnabled(t.originalName || t.name)).length}/{tools.length}
                   </span>
                 </div>
 
                 {/* Group Tools */}
                 {groupExpanded && (
-                  <div className="bg-white dark:bg-slate-900">
+                  <div className="bg-[#FFF8E6]">
                     {tools.map(tool => {
                       const toolName = tool.originalName || tool.name;
                       return (
