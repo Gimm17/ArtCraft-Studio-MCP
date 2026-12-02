@@ -8,7 +8,9 @@ import ConsentBanner from './ConsentBanner';
 import LiveCanvasPreview from './LiveCanvasPreview';
 import AvailableTools from './AvailableTools/AvailableTools';
 import InstructionManager from './Instructions/InstructionManager';
+import ActivityConsole from './Activity/ActivityConsole';
 import Settings from './Settings/Settings';
+import '@src/utils/studioFeatures';
 import { useMcpCommunication } from '@src/hooks/useMcpCommunication';
 import { logMessage } from '@src/utils/helpers';
 import { eventBus } from '@src/events/event-bus';
@@ -277,7 +279,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
   }, [sidebarVisible, isMinimized, isPushMode, sidebarWidth]);
 
   // Local UI state that doesn't need to be in the store
-  const [activeTab, setActiveTab] = useState<'availableTools' | 'instructions' | 'settings'>('availableTools');
+  const [activeTab, setActiveTab] = useState<'availableTools' | 'instructions' | 'activity' | 'settings'>('availableTools');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isInputMinimized, setIsInputMinimized] = useState(false);
@@ -660,7 +662,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
 
   const tabClass = (active: boolean) =>
     cn(
-      'py-1.5 px-3 text-xs border-b-2 transition-colors duration-150 rounded-t-md',
+      'py-1.5 px-2.5 text-xs border-b-2 transition-colors duration-150 rounded-t-md whitespace-nowrap',
       active
         ? 'border-[#359FA0] text-[#172B2D] font-bold bg-[#FFF8E6]/70'
         : 'border-transparent font-medium text-[#546D6E] hover:text-[#172B2D] hover:bg-[#FFF8E6]/40',
@@ -707,7 +709,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
                 ArtCraft Studio
               </span>
               <span className="bg-[#359FA0] text-[#FFFDF5] text-[10px] font-bold px-1.5 py-0.5 rounded leading-none flex-shrink-0">
-                v2.8
+                v2.9
               </span>
             </div>
             <div className="flex items-center gap-1 flex-shrink-0">
@@ -826,6 +828,22 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
               variant="ghost"
               size="icon"
               onClick={() => {
+                setActiveTab('activity');
+                handleToggleMinimize();
+              }}
+              title="Activity Console"
+              className={cn(
+                'h-7 w-7 rounded-md border',
+                activeTab === 'activity'
+                  ? 'bg-[#FFF8E6] border-[#359FA0] text-[#287C7D]'
+                  : 'border-transparent text-[#546D6E] hover:bg-[#FFF8E6]/60 hover:text-[#172B2D]',
+              )}>
+              <Icon name="lightning" size="sm" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => {
                 setActiveTab('settings');
                 handleToggleMinimize();
               }}
@@ -919,6 +937,9 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
                 <button className={tabClass(activeTab === 'instructions')} onClick={() => setActiveTab('instructions')}>
                   Instructions
                 </button>
+                <button className={tabClass(activeTab === 'activity')} onClick={() => setActiveTab('activity')}>
+                  Activity
+                </button>
                 <button className={tabClass(activeTab === 'settings')} onClick={() => setActiveTab('settings')}>
                   Settings
                 </button>
@@ -948,6 +969,15 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
                   { hidden: activeTab !== 'instructions' },
                 )}>
                 <InstructionManager adapter={adapter} tools={formattedTools} />
+              </div>
+
+              {/* Live Activity Console */}
+              <div
+                className={cn(
+                  'h-full overflow-y-auto overscroll-contain',
+                  { hidden: activeTab !== 'activity' },
+                )}>
+                <ActivityConsole />
               </div>
 
               {/* Settings */}

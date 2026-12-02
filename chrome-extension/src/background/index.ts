@@ -32,6 +32,9 @@ import {
   saveLiveDrawSettings,
   handleSplitWindow,
   executeMcpToolWithLiveDraw,
+  getStudioTelemetry,
+  clearStudioTelemetry,
+  recordStudioTelemetry,
 } from './artcraft-studio';
 
 // Import message types for type safety
@@ -828,6 +831,49 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === 'artcraft:get-telemetry') {
+    sendResponse({ success: true, entries: getStudioTelemetry() });
+    return false;
+  }
+
+  if (message.type === 'artcraft:clear-telemetry') {
+    clearStudioTelemetry();
+    sendResponse({ success: true, entries: [] });
+    return false;
+  }
+
+  if (message.type === 'artcraft:rerun-tool') {
+    const { toolName, args } = (message.payload || {}) as { toolName?: string; args?: Record<string, any> };
+    if (!toolName) {
+      sendResponse({ success: false, error: 'toolName is required' });
+      return false;
+    }
+    (async () => {
+      const started = Date.now();
+      try {
+        if (toolName.startsWith('browser_')) {
+          const res = await executeBrowserTool(toolName, args || {}, sender);
+          recordStudioTelemetry(toolName, args || {}, Date.now() - started, res);
+        } else {
+          await executeMcpToolWithLiveDraw(toolName, args || {}, (n, a) =>
+            callToolWithBackwardsCompatibility(getServerUrl(), n, a, 'studio-console'),
+          );
+        }
+        sendResponse({ success: true, entries: getStudioTelemetry() });
+      } catch (err) {
+        if (toolName.startsWith('browser_')) {
+          recordStudioTelemetry(toolName, args || {}, Date.now() - started, undefined, err);
+        }
+        sendResponse({
+          success: false,
+          error: err instanceof Error ? err.message : String(err),
+          entries: getStudioTelemetry(),
+        });
+      }
+    })();
+    return true;
+  }
+
   /* ------------------------------------------------------------------ */
   /* MCP ContextBridge integration                                       */
   /* ------------------------------------------------------------------ */
@@ -887,7 +933,13 @@ async function handleMcpMessage(
         try {
           if (isBrowserTool) {
             logger.debug(`Executing local browser tool: ${toolName}`);
-            result = await executeBrowserTool(toolName, args || {}, sender);
+            try {
+              result = await executeBrowserTool(toolName, args || {}, sender);
+              recordStudioTelemetry(toolName, args || {}, Date.now() - callStart, result);
+            } catch (browserErr) {
+              recordStudioTelemetry(toolName, args || {}, Date.now() - callStart, undefined, browserErr);
+              throw browserErr;
+            }
           } else {
             logger.debug(`Calling tool: ${toolName} from adapter: ${adapterName || 'unknown'}`);
             result = await executeMcpToolWithLiveDraw(toolName, args || {}, (n, a) =>

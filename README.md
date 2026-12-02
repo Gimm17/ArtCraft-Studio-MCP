@@ -2,12 +2,12 @@
   <img src="chrome-extension/public/icon-128.png" alt="ArtCraft Studio Logo" width="88" height="88" />
   <h1>ArtCraft Studio — MCP Bridge</h1>
   <p>
-    <strong>Warm Compact Studio Edition (v2.8.0)</strong><br />
-    Bring local Model Context Protocol (MCP) tools, <strong>1-Click Split View</strong>, <strong>Standalone Live Draw</strong>, and <strong>Live Visual Previews</strong> directly into Gemini Web, ChatGPT, Claude, Perplexity, Grok, and 10+ AI chats.
+    <strong>Warm Compact Studio Edition (v2.9.0)</strong><br />
+    Bring local Model Context Protocol (MCP) tools, <strong>1-Click Split View</strong>, <strong>Standalone Live Draw</strong>, <strong>Safety Guard</strong>, <strong>Workspace Presets</strong>, and a <strong>Live Activity Console</strong> directly into Gemini Web, ChatGPT, Claude, Perplexity, Grok, and 10+ AI chats.
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-2.8.0-FF8C52?style=for-the-badge" alt="Version 2.8.0" />
+    <img src="https://img.shields.io/badge/Version-2.9.0-FF8C52?style=for-the-badge" alt="Version 2.9.0" />
     <img src="https://img.shields.io/badge/Manifest-V3-359FA0?style=for-the-badge" alt="Manifest V3" />
     <img src="https://img.shields.io/badge/UI-Warm%20Compact%20Studio-F2DEAA?style=for-the-badge&labelColor=172B2D" alt="Warm Compact Studio" />
     <img src="https://img.shields.io/badge/License-MIT-287C7D?style=for-the-badge" alt="MIT License" />
@@ -20,7 +20,7 @@
     <a href="#-screenshots">Screenshots</a> •
     <a href="#-why-this-fork">Why This Fork</a> •
     <a href="#-standalone-quick-start-no-exe-required">Standalone Setup</a> •
-    <a href="#-split-view--live-draw">Split View &amp; Live Draw</a> •
+    <a href="#-studio-capabilities">Studio Capabilities</a> •
     <a href="#-supported-ai-platforms">Supported Sites</a> •
     <a href="#-attribution--license">Attribution</a>
   </p>
@@ -28,9 +28,9 @@
 
 ---
 
-> **Fork Notice:** This repository is a customized fork of [**srbhptl39/MCP-SuperAssistant**](https://github.com/srbhptl39/MCP-SuperAssistant) (MIT License). It preserves full universal MCP client compatibility while introducing a custom **Warm Compact Studio** design system, **1-Click Chrome Split View**, a **Built-in Standalone Live Draw Engine**, **Universal Visual MCP Previews**, and **Gemini Web 2026 automation fixes**.
+> **Fork Notice:** This repository is a customized fork of [**srbhptl39/MCP-SuperAssistant**](https://github.com/srbhptl39/MCP-SuperAssistant) (MIT License). It preserves full universal MCP client compatibility while introducing a **Warm Compact Studio** design system, **Safety Guard**, **Workspace Presets**, **Multi-Server Profile Switcher**, **Live MCP Activity Console**, **Quick Prompt Chips**, **1-Click Chrome Split View**, a **Built-in Standalone Live Draw Engine**, and **Auto-Release CI**.
 >
-> You **do not** need the ArtCraft AI Hub desktop app (`.exe`) to use this extension — all core MCP, Split View, Live Draw, and Visual Preview features run standalone using any standard Node.js MCP proxy.
+> You **do not** need the ArtCraft AI Hub desktop app (`.exe`) to use this extension — every feature runs standalone on **Windows, macOS, and Linux** using any standard Node.js MCP proxy.
 
 ---
 
@@ -57,28 +57,32 @@
 
 ## ✨ Why This Fork?
 
-| Capability | Upstream `MCP-SuperAssistant` | `ArtCraft Studio — MCP Bridge` (`v2.8.0`) |
+| Capability | Upstream `MCP-SuperAssistant` | `ArtCraft Studio — MCP Bridge` (`v2.9.0`) |
 | :--- | :--- | :--- |
 | **Visual System** | Default Tailwind light/dark slate UI | Custom **Warm Compact Studio** (`#FFF0C5` / `#FFF8E6` / `#FF8C52` / `#359FA0` / `#172B2D`) consistent across light &amp; dark AI host sites |
+| **Safety Guard** | All tools run blindly when `Auto Execute` is on | **Per-Tool `Auto` vs `Ask` Locks** — auto-runs read/inspect calls while pausing destructive calls (`delete`, `shell`, `write_file`, or locked tools) for 1-click confirmation |
+| **Workspace Presets** | Manual checkbox toggling every session | **1-Click Toolset Profiles** (`All`, `Design`, `Web QA`, `Dev`, + custom saved presets) directly above the tool list |
+| **Multi-Server Switcher** | Edit URL manually inside settings | **1-Click Bridge Dropdown** (`Local :3006`, Staging, Custom SSE/WS/HTTP profiles) inside the top status card |
+| **Live Activity Console** | Console logs hidden in DevTools | **Deep Ink `#172B2D` Activity Tab** with live latency (`ms`), payload byte size, JSON args/response inspector, `Copy JSON`, &amp; 1-click `Re-run` |
+| **Quick Prompt Chips** | Manual typing every time | **Editable 1-Click Prompt Chips** inside both the Sidebar and Gemini inline popover |
 | **Window Split View** | Not available | **Built-in `chrome.windows` Split Manager**: `42% Left` Studio, `50/50 Dual` Tab Split, &amp; `Restore` |
-| **Live Draw Engine** | Single-shot tool execution | **Built-in Progressive Batch Engine** (`0ms` Instant / `50ms` Live / `110ms` Cinematic + `Auto Zoom Fit`) |
-| **Visual Canvas Preview** | Text-only tool results | **Universal Visual Capture** automatically renders screenshots/images from FigCraft, Playwright, or any image-returning MCP tool into the sidebar |
+| **Live Draw &amp; Visual Preview** | Text-only tool results | **Progressive Batch Engine** (`0ms` / `50ms` / `110ms` + `Auto Zoom Fit`) &amp; **Universal Visual Capture** for FigCraft, Playwright, or image MCP outputs |
 | **Gemini Web 2026 Fixes** | Standard submission | Quill-safe `execCommand` insertion, Periodic Table misclick prevention, residual `&lt;function_result&gt;` cleanup, &amp; **6-Turn Auto-Pilot Loop Guard** |
-| **FigCraft Fast-Track** | Generic schema discovery | Optional **Pre-baked FigCraft Compact Schema &amp; Anti-Slop Rules** (auto-activates only when `figcraft` tools are present) |
+| **Auto-Release `.zip`** | Build from source required | **GitHub Actions CI** automatically attaches ready-to-load `ArtCraft-Studio-MCP-v*.zip` builds to [**Releases**](../../releases) |
 
 ---
 
 ## 🚀 Standalone Quick Start (No `.exe` Required)
 
-You can run **ArtCraft Studio — MCP Bridge** completely standalone on **Windows, macOS, or Linux** with any standard MCP server (Playwright, Filesystem, GitHub, Brave Search, Memory, Notion, Postgres, FigCraft, etc.).
+### Option A — Download Pre-Built `.zip` *(Fastest — Zero Build Setup)*
 
-### Prerequisites
+1. Download the latest **`ArtCraft-Studio-MCP-v*.zip`** from the [**Releases**](../../releases) page and extract it to a folder.
+2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
+3. Jump straight to [**Step 3 — Start a Local MCP Proxy**](#step-3--start-a-local-mcp-proxy-standalone).
 
-- **Node.js `>= 22.12.0`**
-- **`pnpm`** (`npm install -g pnpm`)
-- A Chromium-based browser (**Chrome**, **Edge**, **Brave**, or **Arc**)
+### Option B — Build From Source
 
-### Step 1 — Clone &amp; Build the Extension
+**Prerequisites:** Node.js `>= 22.12.0`, `pnpm` (`npm install -g pnpm`), and Chrome / Edge / Brave.
 
 ```bash
 git clone https://github.com/Gimm17/ArtCraft-Studio-MCP.git
@@ -86,20 +90,14 @@ cd ArtCraft-Studio-MCP
 pnpm install
 ```
 
-Copy the example environment file (or create `.env`) and ensure production bundling is enabled:
-
-```bash
-cp .example.env .env
-```
-
-Make sure `.env` contains:
+Create `.env` from `.example.env` with production bundling enabled:
 
 ```env
 CLI_CEB_DEV=false
 CLI_CEB_FIREFOX=false
 ```
 
-Build the production extension into `dist/`:
+Build the bundle into `dist/`:
 
 ```bash
 pnpm base-build
@@ -107,18 +105,13 @@ pnpm base-build
 
 > **Windows Note:** Always run `pnpm base-build` directly instead of `pnpm build` (the bash helper script in `bash-scripts/` is for POSIX shells).
 
-### Step 2 — Load Unpacked in Chrome
-
-1. Open `chrome://extensions` in Chrome.
-2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** and select the generated **`dist/`** folder inside `ArtCraft-Studio-MCP`.
-4. Open [Gemini](https://gemini.google.com/) (or any supported AI chat site) and refresh (`F5`).
+Then open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, select `dist/`, and refresh (`F5`) your open Gemini Web / AI chat tab.
 
 ### Step 3 — Start a Local MCP Proxy (Standalone)
 
-Because browser extensions cannot spawn local stdio processes directly, start the lightweight local MCP SSE proxy (`@srbhptl39/mcp-superassistant-proxy`) in any terminal:
+Because Chrome extensions cannot spawn local stdio binaries directly, launch `@srbhptl39/mcp-superassistant-proxy` with any MCP config:
 
-1. Create a `mcp-config.json` file with any MCP servers you want to use:
+1. Create `mcp-config.json`:
 
 ```json
 {
@@ -135,74 +128,53 @@ Because browser extensions cannot spawn local stdio processes directly, start th
 }
 ```
 
-2. Launch the SSE bridge on port `3006`:
+2. Run the local SSE bridge on port `3006`:
 
 ```bash
 npx -y @srbhptl39/mcp-superassistant-proxy@latest --config ./mcp-config.json --outputTransport sse --port 3006
 ```
 
-3. In the **ArtCraft Studio** sidebar:
-   - Keep **Connection Type** set to `Server-Sent Events (SSE)`.
-   - Keep **Bridge Server URI** set to `http://localhost:3006/sse`.
-   - Click the **Reconnect (`⟳`)** button — status will switch to **`Connected · N tools`**.
+3. Select **`Local Bridge :3006 (SSE)`** from the **Bridge** switcher dropdown in the sidebar (or click **Reconnect `⟳`**) — status switches to **`Connected · N tools`**.
 
 ---
 
-## 🧩 Split View &amp; Live Draw
+## 🧩 Studio Capabilities
 
-Both flagship studio tools work **out-of-the-box in Standalone Mode** and automatically upgrade to **Bridge Mode (`:3007`)** if an ArtCraft companion proxy is detected:
+### 1. Safety Guard (`Auto` vs `Ask`)
+- Enable or disable globally under **Settings → Safety Guard → Confirm Destructive Tools** (enabled by default).
+- Each tool row displays an interactive **`Auto`** (Teal) or **`Ask`** (Coral) badge — click any badge to lock/unlock that tool.
+- Even with **`Auto Execute`** active, protected/destructive calls pause cleanly and show a **Safety Guard** confirmation banner before executing when you click **Run**.
 
-### 1-Click Split View
-- **Header Toggle (`◫`)**: Quickly snaps Chrome to **`42% Left`** so your AI chat sits cleanly alongside an editor, design canvas, or docs — click again to **`Restore`** previous window bounds.
-- **Studio Control Strip**:
-  - `42% Left` — Studio layout (42% Chrome width, left-docked).
-  - `50/50 Dual` — Splits Chrome into two equal `50/50` side-by-side windows (automatically moving a second open tab to the right window, or opening a right-side companion window).
-  - `Restore` — Restores your original window size &amp; position.
+### 2. Workspace Presets &amp; Multi-Server Switcher
+- **Presets (`All`, `Design`, `Web QA`, `Dev` + Custom):** Narrow active tools with 1 click to save context tokens and keep AI tool selection focused. Click **`+ Save`** to snapshot your current enabled tools into a reusable preset.
+- **Multi-Server Switcher:** Switch between `Local Bridge :3006` and custom SSE / WebSocket / Streamable HTTP endpoints in 1 click directly from the top `ServerStatus` card.
 
-### Standalone Live Draw &amp; Universal Visual Preview
-- **Speed Presets (`0ms` / `50ms` / `110ms`)**: Controls progressive step-by-step execution cadence for multi-step `batch` commands.
-- **`Zoom`**: Enables automatic `view.zoomFit` framing on visual canvas creations.
-- **`Preview`**: Enables automatic screenshot capture during/after visual MCP calls and displays returned images (base64 PNG/image MCP responses) directly inside the **Deep Ink `#172B2D`** preview viewport. Click the preview image to expand/collapse (`175px` ↔ `340px`).
-- **Auto-Pilot Loop Guard (`6 turns`)**: Prevents runaway infinite tool loops during `Auto Submit` + `Auto Execute` sessions, with a 1-click **`Reset`** counter.
+### 3. Live Activity Telemetry Console (`Activity` Tab)
+- Tracks up to the 50 most recent tool executions with timestamp, `OK`/`ERR` badge, latency (`ms`), and response byte size.
+- Expand any log row to inspect JSON arguments + truncated response preview, **`Copy JSON`**, or **`Re-run`** the exact tool call cleanly.
+
+### 4. Quick Prompt Chips, 1-Click Split View &amp; Live Draw
+- **Quick Prompts:** Insert reusable prompt templates into your active chat box from either **Instructions → Quick Prompts** or the **Quick** bar inside the composer popover.
+- **1-Click Split View:** Click the top-right split icon or use the Studio strip (`42% Left`, `50/50 Dual`, `Restore`).
+- **Live Draw &amp; Visual Preview:** Choose `0ms` / `50ms` / `110ms` draw cadence + `Zoom` + `Preview` toggles to render progressive batches and inspect returned screenshots directly inside the Deep Ink `#172B2D` viewport.
 
 ---
 
 ## 🌐 Supported AI Platforms
 
 - [Google Gemini](https://gemini.google.com/) *(Optimized: Auto-Submit, Quill-safe insertion, Anti-Misclick)*
-- [ChatGPT](https://chatgpt.com/)
-- [Claude](https://claude.ai/)
-- [Google AI Studio](https://aistudio.google.com/)
-- [Perplexity](https://www.perplexity.ai/)
-- [Grok](https://grok.com/) &amp; [Grok on X](https://x.com/i/grok)
-- [OpenRouter Chat](https://openrouter.ai/)
-- [DeepSeek](https://chat.deepseek.com/)
-- [Mistral AI](https://chat.mistral.ai/)
-- [GitHub Copilot](https://github.com/copilot)
-- [Kimi](https://kimi.com/)
-- [Qwen Chat](https://chat.qwen.ai/)
-- [T3 Chat](https://t3.chat/) &amp; [Z Chat](https://chat.z.ai/)
-
----
-
-## 🎨 Warm Compact Studio Palette
-
-| Token | Hex | Role |
-| :--- | :--- | :--- |
-| **Warm Canvas** | `#FFF0C5` | Sidebar &amp; popover primary canvas |
-| **Card Surface** | `#FFF8E6` | Cards, inputs, control chips |
-| **Header / Rail** | `#F2DEAA` / `#F5E2B2` | Top bar, tab bar, minimized rail |
-| **Coral Primary CTA** | `#FF8C52` | Primary actions, active draw speed, `AC` emblem |
-| **Teal Active** | `#359FA0` | Active toggles, split active pills, live indicators |
-| **Deep Ink Console** | `#172B2D` | Code/instructions viewer &amp; live canvas viewport |
+- [ChatGPT](https://chatgpt.com/) • [Claude](https://claude.ai/) • [Google AI Studio](https://aistudio.google.com/)
+- [Perplexity](https://www.perplexity.ai/) • [Grok](https://grok.com/) &amp; [Grok on X](https://x.com/i/grok)
+- [OpenRouter Chat](https://openrouter.ai/) • [DeepSeek](https://chat.deepseek.com/) • [Mistral AI](https://chat.mistral.ai/)
+- [GitHub Copilot](https://github.com/copilot) • [Kimi](https://kimi.com/) • [Qwen Chat](https://chat.qwen.ai/) • [T3 Chat](https://t3.chat/) • [Z Chat](https://chat.z.ai/)
 
 ---
 
 ## 🛠️ Troubleshooting
 
-- **`pnpm build` fails with a bash error on Windows:** Use `pnpm base-build` with `CLI_CEB_DEV=false` inside `.env`.
-- **Sidebar shows `Disconnected`:** Ensure your local MCP proxy (`--port 3006`) is running and reachable at `http://localhost:3006/sse`, then click **Reconnect**.
-- **After rebuilding, changes don't appear in Chrome:** Click **Reload (`⟳`)** on the extension card at `chrome://extensions`, then refresh (`F5`) your open AI chat tab.
+- **`pnpm build` fails on Windows:** Run `pnpm base-build` with `CLI_CEB_DEV=false` in `.env`.
+- **Sidebar shows `Disconnected`:** Ensure your local MCP proxy (`--port 3006`) is running, then click **Reconnect**.
+- **Updates not showing after rebuild:** Click **Reload (`⟳`)** on `chrome://extensions`, then refresh (`F5`) your open AI chat tab.
 
 ---
 
@@ -210,4 +182,4 @@ Both flagship studio tools work **out-of-the-box in Standalone Mode** and automa
 
 - **License:** [MIT License](LICENSE)
 - **Upstream Project:** Forked from [**srbhptl39/MCP-SuperAssistant**](https://github.com/srbhptl39/MCP-SuperAssistant) by `@srbhptl39`.
-- **Rebrand &amp; Studio Enhancements:** Built by [**Gimm17**](https://github.com/Gimm17) for the **ArtCraft Studio** workflow.
+- **Rebrand &amp; Studio Enhancements:** Built by [**Gimm17**](https://github.com/Gimm17) for the **ArtCraft Studio** ecosystem.

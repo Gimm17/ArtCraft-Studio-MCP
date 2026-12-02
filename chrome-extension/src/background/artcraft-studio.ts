@@ -40,6 +40,68 @@ export interface StudioPreviewState {
   lastToolName?: string;
 }
 
+export interface TelemetryEntry {
+  id: string;
+  timestamp: number;
+  toolName: string;
+  args: Record<string, any>;
+  status: 'ok' | 'error';
+  durationMs: number;
+  resultBytes: number;
+  preview: string;
+  error?: string;
+}
+
+const MAX_TELEMETRY_ENTRIES = 50;
+let telemetryLog: TelemetryEntry[] = [];
+
+export function getStudioTelemetry(): TelemetryEntry[] {
+  return telemetryLog;
+}
+
+export function clearStudioTelemetry(): void {
+  telemetryLog = [];
+}
+
+export function recordStudioTelemetry(
+  toolName: string,
+  args: Record<string, any>,
+  durationMs: number,
+  result: any,
+  err?: unknown,
+): void {
+  let resultBytes = 0;
+  let preview = '';
+  let errorStr: string | undefined;
+
+  if (err !== undefined) {
+    errorStr = err instanceof Error ? err.message : String(err);
+    preview = errorStr.slice(0, 240);
+  } else {
+    const text = extractTextFromMcpResult(result);
+    const raw = text || (result !== undefined ? JSON.stringify(result) : '');
+    resultBytes = raw ? new TextEncoder().encode(raw).length : 0;
+    preview = raw.replace(/\s+/g, ' ').trim().slice(0, 240);
+    if (result?.isError) {
+      errorStr = preview || 'Tool returned error';
+    }
+  }
+
+  const entry: TelemetryEntry = {
+    id: `tel_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    timestamp: Date.now(),
+    toolName,
+    args: args || {},
+    status: errorStr ? 'error' : 'ok',
+    durationMs: Math.max(0, Math.round(durationMs)),
+    resultBytes,
+    preview,
+    ...(errorStr ? { error: errorStr } : {}),
+  };
+
+  telemetryLog = [entry, ...telemetryLog].slice(0, MAX_TELEMETRY_ENTRIES);
+}
+
 const DEFAULT_LIVE_DRAW_SETTINGS: LiveDrawSettings = {
   enabled: true,
   delayMs: 50,
@@ -596,6 +658,22 @@ export async function refreshStudioPreview(
 }
 
 export async function executeMcpToolWithLiveDraw(
+  toolName: string,
+  args: Record<string, any>,
+  callMcpTool: (name: string, toolArgs: Record<string, any>) => Promise<any>,
+): Promise<any> {
+  const startedAt = Date.now();
+  try {
+    const res = await executeMcpToolWithLiveDrawInner(toolName, args, callMcpTool);
+    recordStudioTelemetry(toolName, args, Date.now() - startedAt, res);
+    return res;
+  } catch (err) {
+    recordStudioTelemetry(toolName, args, Date.now() - startedAt, undefined, err);
+    throw err;
+  }
+}
+
+async function executeMcpToolWithLiveDrawInner(
   toolName: string,
   args: Record<string, any>,
   callMcpTool: (name: string, toolArgs: Record<string, any>) => Promise<any>,

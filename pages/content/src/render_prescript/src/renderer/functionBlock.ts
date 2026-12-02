@@ -1860,6 +1860,24 @@ export const renderFunctionCall = (block: HTMLPreElement, isProcessingRef: { cur
           return true;
         }
 
+        const safetyGuard = (window as any).__artcraftSafetyGuard;
+        if (!isMeta && safetyGuard?.shouldRequireConfirmation?.(functionName, rawContent)) {
+          if (!block.querySelector('.artcraft-safety-banner')) {
+            const banner = document.createElement('div');
+            banner.className = 'artcraft-safety-banner';
+            banner.style.cssText =
+              'margin-top:8px;padding:6px 10px;border-radius:6px;background:#FCE8E4;border:1px solid #E8B2AA;color:#C94A38;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;';
+            banner.textContent = `Safety Guard: "${functionName}" requires confirmation. Click Run to approve.`;
+            if (buttonContainer && buttonContainer.parentElement) {
+              buttonContainer.parentElement.insertBefore(banner, buttonContainer);
+            } else {
+              block.appendChild(banner);
+            }
+          }
+          logger.debug(`Safety Guard paused auto-execution for ${functionName} (${blockId})`);
+          return true;
+        }
+
         if (executionTracker.isBlockExecuted(blockId) === true) {
           logger.debug(`Auto-execution skipped: Block ${blockId} (${functionName}) has already been processed`);
           return true;

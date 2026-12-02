@@ -8,6 +8,7 @@ import { instructionsState } from '../sidebar/Instructions/InstructionManager';
 import { AutomationService } from '../../services/automation.service';
 import { createLogger } from '@extension/shared/lib/logger';
 import { telemetry } from '../../utils/telemetry';
+import { loadQuickPrompts, type QuickPrompt } from '../../utils/studioFeatures';
 
 
 const logger = createLogger('mcpPopover');
@@ -758,7 +759,22 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
   const [isHoverOverlayVisible, setIsHoverOverlayVisible] = useState(false);
   const [hoverOverlayPosition, setHoverOverlayPosition] = useState({ x: 0, y: 0 });
   const [isSidebarVisible, setIsSidebarVisible] = useState(true); // Track sidebar visibility
+  const [quickPrompts, setQuickPrompts] = useState<QuickPrompt[]>(() => loadQuickPrompts());
+  const [activeChipId, setActiveChipId] = useState<string | null>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sync = () => setQuickPrompts(loadQuickPrompts());
+    window.addEventListener('artcraft:studio-features-updated', sync);
+    return () => window.removeEventListener('artcraft:studio-features-updated', sync);
+  }, []);
+
+  const handleQuickPromptClick = (qp: QuickPrompt) => {
+    if (!isAdapterActive || !insertText) return;
+    void insertText(qp.text);
+    setActiveChipId(qp.id);
+    setTimeout(() => setActiveChipId(null), 1000);
+  };
   const buttonRef = useRef<HTMLButtonElement>(null);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hoverOverlayRef = useRef<HTMLDivElement>(null);
@@ -1461,7 +1477,7 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
               </div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: '#172B2D', lineHeight: 1.2 }}>ArtCraft Studio</div>
-                <div style={{ fontSize: 10, fontWeight: 600, color: '#287C7D' }}>MCP Bridge v2.8</div>
+                <div style={{ fontSize: 10, fontWeight: 600, color: '#287C7D' }}>MCP Bridge v2.9</div>
               </div>
             </div>
             <ToggleItem id="mcp-toggle" label="MCP Bridge" checked={state.mcpEnabled} disabled={false} onChange={handleMCP} />
@@ -1571,6 +1587,43 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
                 </div>
               )}
             </div>
+            {/* Quick Prompts Strip */}
+            {quickPrompts.length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  flexWrap: 'wrap',
+                  marginBottom: 10,
+                }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: '#287C7D', textTransform: 'uppercase' }}>
+                  Quick
+                </span>
+                {quickPrompts.slice(0, 5).map(qp => {
+                  const ok = activeChipId === qp.id;
+                  return (
+                    <button
+                      key={qp.id}
+                      type="button"
+                      title={qp.text}
+                      onClick={() => handleQuickPromptClick(qp)}
+                      style={{
+                        padding: '4px 9px',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        borderRadius: 999,
+                        border: `1px solid ${ok ? '#359FA0' : '#DFCA96'}`,
+                        background: ok ? '#359FA0' : '#FFF8E6',
+                        color: ok ? '#FFFDF5' : '#172B2D',
+                        cursor: 'pointer',
+                      }}>
+                      {ok ? 'Inserted ✓' : qp.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <div
               style={{
                 display: 'flex',

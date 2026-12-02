@@ -32,11 +32,12 @@ export interface ToolState {
   disableTool: (toolName: string) => void;
   enableAllTools: () => void;
   disableAllTools: () => void;
+  setEnabledTools: (toolNames: Iterable<string>) => void;
   isToolEnabled: (toolName: string) => boolean;
   loadToolEnablementState: () => Promise<void>;
 }
 
-const initialState: Omit<ToolState, 'setAvailableTools' | 'addDetectedTool' | 'clearDetectedTools' | 'startToolExecution' | 'updateToolExecution' | 'completeToolExecution' | 'getToolExecution' | 'enableTool' | 'disableTool' | 'enableAllTools' | 'disableAllTools' | 'isToolEnabled' | 'loadToolEnablementState'> = {
+const initialState: Omit<ToolState, 'setAvailableTools' | 'addDetectedTool' | 'clearDetectedTools' | 'startToolExecution' | 'updateToolExecution' | 'completeToolExecution' | 'getToolExecution' | 'enableTool' | 'disableTool' | 'enableAllTools' | 'disableAllTools' | 'setEnabledTools' | 'isToolEnabled' | 'loadToolEnablementState'> = {
   availableTools: [],
   detectedTools: [],
   toolExecutions: {},
@@ -183,6 +184,15 @@ export const useToolStore = create<ToolState>()(
           logger.error('[ToolStore] Failed to save tool enablement state:', error)
         );
         logger.debug('[ToolStore] All tools disabled');
+      },
+
+      setEnabledTools: (toolNames: Iterable<string>) => {
+        const newEnabledTools = new Set(toolNames);
+        set({ enabledTools: newEnabledTools });
+        saveToolEnablementState(newEnabledTools).catch(error =>
+          logger.error('[ToolStore] Failed to save tool enablement state:', error),
+        );
+        logger.debug(`[ToolStore] Enabled toolset updated: ${newEnabledTools.size} tools`);
       },
 
       isToolEnabled: (toolName: string): boolean => {

@@ -1,4 +1,4 @@
-name: Build And Upload Extension Zip Via Artifact
+name: Build Extension Zip CI
 
 on:
   push:
@@ -7,7 +7,6 @@ on:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
@@ -18,10 +17,18 @@ jobs:
           node-version-file: '.nvmrc'
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile --prefer-offline
+      - run: pnpm install --frozen-lockfile
 
-      - run: pnpm build
+      - name: Configure production environment
+        run: |
+          {
+            echo "CLI_CEB_DEV=false"
+            echo "CLI_CEB_FIREFOX=false"
+          } > .env
+
+      - run: pnpm base-build
 
       - uses: actions/upload-artifact@v4
         with:
-          path: dist/*
+          name: artcraft-studio-mcp-dist
+          path: dist/

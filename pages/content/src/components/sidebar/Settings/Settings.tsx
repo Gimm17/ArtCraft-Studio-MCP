@@ -5,6 +5,7 @@ import { AutomationService } from '@src/services/automation.service';
 import { cn } from '@src/lib/utils';
 import { logMessage } from '@src/utils/helpers';
 import { createLogger } from '@extension/shared/lib/logger';
+import { loadSafetyGuard, saveSafetyGuard } from '../../../utils/studioFeatures';
 
 // Default delay values in seconds
 
@@ -22,6 +23,18 @@ const delayInputClass =
 
 const Settings: React.FC = () => {
   const { preferences, updatePreferences } = useUserPreferences();
+  const [safetyConfig, setSafetyConfig] = React.useState(() => loadSafetyGuard());
+
+  React.useEffect(() => {
+    const sync = () => setSafetyConfig(loadSafetyGuard());
+    window.addEventListener('artcraft:studio-features-updated', sync);
+    return () => window.removeEventListener('artcraft:studio-features-updated', sync);
+  }, []);
+
+  const handleSafetyEnabledToggle = (checked: boolean) => {
+    const next = saveSafetyGuard({ ...safetyConfig, enabled: checked });
+    setSafetyConfig(next);
+  };
 
   const isPushMode = preferences.isPushMode ?? false;
 
@@ -140,6 +153,24 @@ const Settings: React.FC = () => {
             value={preferences.autoExecuteDelay || 0}
             onChange={e => handleDelayChange('autoExecute', e.target.value)}
             className={delayInputClass}
+          />
+        </div>
+      </div>
+
+      {/* Safety Guard */}
+      <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] p-3 space-y-2">
+        <div className={sectionLabelClass}>Safety Guard</div>
+        <div className="flex items-center justify-between gap-3 py-0.5">
+          <div>
+            <label className="block text-xs font-medium text-[#172B2D]">Confirm Destructive Tools</label>
+            <p className="text-[11px] text-[#546D6E]">
+              Auto-runs read/inspect tools; pauses delete, shell, write, or locked tools for 1-click approval
+            </p>
+          </div>
+          <ToggleWithoutLabel
+            label="Confirm Destructive Tools"
+            checked={safetyConfig.enabled}
+            onChange={handleSafetyEnabledToggle}
           />
         </div>
       </div>

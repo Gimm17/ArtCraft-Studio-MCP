@@ -10,6 +10,12 @@ import { Icon, Button } from '../ui';
 import { cn } from '@src/lib/utils';
 import { Card, CardContent } from '@src/components/ui/card';
 import { createLogger } from '@extension/shared/lib/logger';
+import {
+  loadServerProfiles,
+  saveServerProfile,
+  deleteServerProfile,
+  type ServerProfile,
+} from '../../../utils/studioFeatures';
 
 
 const logger = createLogger('ServerStatus');
@@ -47,6 +53,16 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
   // Animation states
   const [settingsAnimating, setSettingsAnimating] = useState(false);
   const [detailsAnimating, setDetailsAnimating] = useState(false);
+
+  // Multi-Server Profiles
+  const [profiles, setProfiles] = useState<ServerProfile[]>(() => loadServerProfiles());
+  const [newProfileName, setNewProfileName] = useState('');
+
+  useEffect(() => {
+    const sync = () => setProfiles(loadServerProfiles());
+    window.addEventListener('artcraft:studio-features-updated', sync);
+    return () => window.removeEventListener('artcraft:studio-features-updated', sync);
+  }, []);
 
   // Get communication methods with error handling (still needed for some operations)
   const communicationMethods = useMcpCommunication();
@@ -602,6 +618,49 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
   const iconButtonClass =
     'h-7 w-7 flex items-center justify-center rounded-md border border-[#DFCA96] bg-[#FFFDF5] text-[#3D5557] hover:text-[#172B2D] hover:bg-[#FDF3D6] transition-colors duration-150 disabled:opacity-50';
 
+  const activeProfile =
+    profiles.find(p => p.uri === serverUri && p.connectionType === connectionType) ??
+    profiles.find(p => p.uri === serverUri) ??
+    null;
+
+  const handleSelectProfile = async (profileId: string) => {
+    const target = profiles.find(p => p.id === profileId);
+    if (!target || hasBackgroundError) return;
+    setServerUri(target.uri);
+    setConnectionType(target.connectionType);
+    setIsEditingUri(false);
+    setIsEditingConnectionType(false);
+    setIsReconnecting(true);
+    setStatusMessage(`Switching bridge to ${target.name}...`);
+    try {
+      setServerConfig({ uri: target.uri, connectionType: target.connectionType });
+      await updateServerConfig({ uri: target.uri, connectionType: target.connectionType });
+      const ok = await forceReconnect();
+      if (ok) {
+        await refreshTools(true).catch(() => []);
+      }
+    } finally {
+      setIsReconnecting(false);
+    }
+  };
+
+  const handleSaveAsProfile = () => {
+    if (!serverUri.trim()) return;
+    const saved = saveServerProfile({
+      name: newProfileName.trim() || serverUri.trim().replace(/^https?:\/\//, ''),
+      uri: serverUri.trim(),
+      connectionType,
+    });
+    setProfiles(loadServerProfiles());
+    setNewProfileName('');
+    logMessage(`[ServerStatus] Saved server profile: ${saved.name}`);
+  };
+
+  const handleDeleteProfile = (id: string) => {
+    deleteServerProfile(id);
+    setProfiles(loadServerProfiles());
+  };
+
   return (
     <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] overflow-hidden">
       <div className="px-2.5 py-2 flex items-center justify-between gap-2">
@@ -653,6 +712,35 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
             <Icon name="info" size="sm" />
           </button>
         </div>
+      </div>
+
+      {/* Multi-Server Profile Switcher Strip */}
+      <div className="px-2.5 pb-2 flex items-center gap-1.5">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-[#287C7D] shrink-0">Bridge</span>
+        <select
+          aria-label="Switch MCP bridge profile"
+          value={activeProfile?.id || ''}
+          disabled={isReconnecting || hasBackgroundError}
+          onChange={e => {
+            if (e.target.value) void handleSelectProfile(e.target.value);
+          }}
+          className="flex-1 min-w-0 h-6 px-1.5 text-[11px] font-semibold rounded border border-[#DFCA96] bg-[#FFFDF5] text-[#172B2D] focus:outline-none focus:border-[#359FA0]">
+          {!activeProfile && <option value="">Custom ({serverUri || 'unconfigured'})</option>}
+          {profiles.map(p => (
+            <option key={p.id} value={p.id}>
+              {p.name} ({p.connectionType.toUpperCase()})
+            </option>
+          ))}
+        </select>
+        {activeProfile && !activeProfile.builtin && (
+          <button
+            type="button"
+            onClick={() => handleDeleteProfile(activeProfile.id)}
+            title={`Remove profile ${activeProfile.name}`}
+            className="h-6 px-1.5 rounded border border-[#E8B2AA] bg-[#FCE8E4] text-[10px] font-bold text-[#C94A38] hover:bg-[#F7D7D0]">
+            ×
+          </button>
+        )}
       </div>
 
       {/* Single alert for disconnected/error states with detailed error message */}
@@ -750,6 +838,29 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
                   </div>
                 </details>
               </div>
+              <div className="mb-3 pt-2 border-t border-[#E8D7AD]">
+                <label className="block mb-1 text-[11px] text-[#3D5557] font-semibold">
+                  Save as Switcher Profile
+                </label>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={newProfileName}
+                    onChange={e => setNewProfileName(e.target.value)}
+                    placeholder="e.g. Staging :3008"
+                    className="flex-1 h-7 px-2 text-xs border border-[#DFCA96] rounded bg-[#FFFDF5] text-[#172B2D] placeholder:text-[#637877] focus:outline-none focus:border-[#359FA0]"
+                  />
+                  <Button
+                    type="button"
+                    onClick={handleSaveAsProfile}
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2 text-[11px] font-semibold border-[#359FA0] bg-[#E2F4F2] text-[#287C7D] hover:bg-[#D5EEEC]">
+                    + Save Profile
+                  </Button>
+                </div>
+              </div>
+
               <div className="flex justify-end gap-2">
                 <Button
                   onClick={() => {

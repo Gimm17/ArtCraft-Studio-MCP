@@ -8,6 +8,12 @@ import { useToolStore } from '../../../stores/tool.store';
 import { cn } from '@src/lib/utils';
 import { logMessage } from '@src/utils/helpers';
 import { createLogger } from '@extension/shared/lib/logger';
+import {
+  loadQuickPrompts,
+  addQuickPrompt,
+  deleteQuickPrompt,
+  type QuickPrompt,
+} from '../../../utils/studioFeatures';
 
 // Create a global shared state for instructions
 
@@ -117,6 +123,43 @@ const InstructionManager: React.FC<InstructionManagerProps> = ({ adapter, tools 
   const [customInstructions, setCustomInstructions] = useState(preferences.customInstructions || '');
   const [customInstructionsEnabled, setCustomInstructionsEnabled] = useState(preferences.customInstructionsEnabled || false);
   const [isEditingCustom, setIsEditingCustom] = useState(false);
+
+  // Quick Prompt Chips state
+  const [quickPrompts, setQuickPrompts] = useState<QuickPrompt[]>(() => loadQuickPrompts());
+  const [addingPrompt, setAddingPrompt] = useState(false);
+  const [qpLabel, setQpLabel] = useState('');
+  const [qpText, setQpText] = useState('');
+  const [insertedChipId, setInsertedChipId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sync = () => setQuickPrompts(loadQuickPrompts());
+    window.addEventListener('artcraft:studio-features-updated', sync);
+    return () => window.removeEventListener('artcraft:studio-features-updated', sync);
+  }, []);
+
+  const handleInsertQuickPrompt = (qp: QuickPrompt) => {
+    try {
+      adapter.insertTextIntoInput(qp.text);
+      setInsertedChipId(qp.id);
+      window.setTimeout(() => setInsertedChipId(null), 1200);
+    } catch (error) {
+      logger.error('Error inserting quick prompt:', error);
+    }
+  };
+
+  const handleAddQuickPrompt = () => {
+    if (!qpLabel.trim() || !qpText.trim()) return;
+    addQuickPrompt(qpLabel, qpText);
+    setQuickPrompts(loadQuickPrompts());
+    setQpLabel('');
+    setQpText('');
+    setAddingPrompt(false);
+  };
+
+  const handleDeleteQuickPrompt = (id: string) => {
+    deleteQuickPrompt(id);
+    setQuickPrompts(loadQuickPrompts());
+  };
 
   // Memoize tools to prevent unnecessary regeneration - use deep comparison of tool data
   const toolsSignature = useMemo(() => {
@@ -359,6 +402,79 @@ const InstructionManager: React.FC<InstructionManagerProps> = ({ adapter, tools 
 
   return (
     <div className="space-y-3 pt-0.5">
+      {/* Quick Prompt Chips Panel */}
+      <div className="rounded-lg bg-[#FFF8E6] shadow-sm border border-[#D6BE85] sidebar-card">
+        <div className="px-3 py-1.5 bg-[#F3DFAD] border-b border-[#DFCA96] flex justify-between items-center">
+          <span className="text-xs font-bold text-[#172B2D]">Quick Prompts</span>
+          <button
+            type="button"
+            onClick={() => setAddingPrompt(v => !v)}
+            className="h-6 px-2 rounded text-[11px] font-bold border border-[#DFCA96] bg-[#FFFDF5] text-[#D95D22] hover:bg-[#FDF3D6]">
+            {addingPrompt ? 'Close' : '+ Add'}
+          </button>
+        </div>
+        <div className="p-2.5 space-y-2">
+          <div className="flex flex-wrap gap-1.5">
+            {quickPrompts.map(qp => {
+              const justInserted = insertedChipId === qp.id;
+              return (
+                <span
+                  key={qp.id}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                    justInserted
+                      ? 'bg-[#359FA0] border-[#287C7D] text-[#FFFDF5]'
+                      : 'bg-[#FFFDF5] border-[#DFCA96] text-[#172B2D] hover:bg-[#FDF3D6]',
+                  )}>
+                  <button
+                    type="button"
+                    onClick={() => handleInsertQuickPrompt(qp)}
+                    title={qp.text}
+                    className="leading-none">
+                    {justInserted ? 'Inserted ✓' : qp.label}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteQuickPrompt(qp.id)}
+                    title={`Delete ${qp.label}`}
+                    className={cn(
+                      'ml-0.5 leading-none font-bold',
+                      justInserted ? 'text-[#FFFDF5]/80' : 'text-[#637877] hover:text-[#C94A38]',
+                    )}>
+                    ×
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+          {addingPrompt && (
+            <div className="space-y-1.5 pt-1 border-t border-[#E8D7AD]">
+              <input
+                type="text"
+                value={qpLabel}
+                onChange={e => setQpLabel(e.target.value)}
+                placeholder="Chip label (e.g. Review Layout)"
+                className="w-full h-7 px-2 text-xs rounded border border-[#DFCA96] bg-[#FFFDF5] text-[#172B2D] placeholder:text-[#637877] focus:outline-none focus:border-[#359FA0]"
+              />
+              <textarea
+                value={qpText}
+                onChange={e => setQpText(e.target.value)}
+                placeholder="Prompt text to insert into chat..."
+                className="w-full h-16 p-2 text-xs rounded border border-[#DFCA96] bg-[#FFFDF5] text-[#172B2D] placeholder:text-[#637877] focus:outline-none focus:border-[#359FA0]"
+              />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleAddQuickPrompt}
+                  className="h-7 px-3 rounded bg-[#FF8C52] hover:bg-[#F0783D] text-xs font-bold text-[#FFFDF5]">
+                  Save Prompt
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Custom Instructions Panel */}
       <div className="rounded-lg bg-[#FFF8E6] shadow-sm border border-[#D6BE85] sidebar-card">
         <div className="px-3 py-2 bg-[#F3DFAD] border-b border-[#DFCA96] flex justify-between items-center">

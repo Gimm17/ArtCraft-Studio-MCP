@@ -2,11 +2,21 @@ import type React from 'react';
 import { useState, useEffect, useMemo } from 'react';
 import type { Tool } from '@src/types/mcp';
 import { useAvailableTools, useToolExecution, useToolEnablement } from '../../../hooks';
+import { useToolStore } from '../../../stores/tool.store';
 import { logMessage } from '@src/utils/helpers';
 import { Icon } from '../ui';
 import { cn } from '@src/lib/utils';
 import { createLogger } from '@extension/shared/lib/logger';
 import { META_TOOLS } from '@src/core/metaTools';
+import {
+  loadWorkspacePresets,
+  saveCustomWorkspacePreset,
+  deleteCustomWorkspacePreset,
+  matchBuiltinPresetTools,
+  shouldRequireConfirmation,
+  toggleToolSafetyLock,
+  type WorkspacePreset,
+} from '../../../utils/studioFeatures';
 
 
 const logger = createLogger('AvailableTools');
@@ -27,9 +37,11 @@ interface AvailableToolsProps {
 interface ToolItemProps {
   tool: ExtendedTool;
   isEnabled: boolean;
+  requiresConfirm: boolean;
   expanded: boolean;
   onToggleExpand: () => void;
   onToggleEnabled: () => void;
+  onToggleSafety: () => void;
 }
 
 const EXPANDED_GROUPS_KEY = 'mcpSuperAssistant.expandedToolGroups';
@@ -43,37 +55,66 @@ const loadExpandedGroups = (): Set<string> => {
   }
 };
 
-// Single tool row + expandable schema detail. Local to this file only.
-const ToolItem: React.FC<ToolItemProps> = ({ tool, isEnabled, expanded, onToggleExpand, onToggleEnabled }) => {
+// Single tool row + safety lock pill + expandable schema detail. Local to this file only.
+const ToolItem: React.FC<ToolItemProps> = ({
+  tool,
+  isEnabled,
+  requiresConfirm,
+  expanded,
+  onToggleExpand,
+  onToggleEnabled,
+  onToggleSafety,
+}) => {
   const displayName = tool.displayName || tool.name;
 
   return (
     <div className="border-b border-[#E8D7AD] last:border-b-0">
       <div
-        className="flex items-center gap-2 px-3 py-1.5 cursor-pointer transition-colors duration-150 hover:bg-[#FDF3D6]"
+        className="flex items-center justify-between gap-2 px-3 py-1.5 cursor-pointer transition-colors duration-150 hover:bg-[#FDF3D6]"
         onClick={onToggleExpand}>
-        <Icon
-          name="chevron-right"
-          size="sm"
-          className={cn('text-[#546D6E] transition-transform', expanded ? 'rotate-90' : '')}
-        />
-        <input
-          type="checkbox"
-          checked={isEnabled}
-          onChange={e => {
+        <div className="flex items-center gap-2 min-w-0">
+          <Icon
+            name="chevron-right"
+            size="sm"
+            className={cn('text-[#546D6E] transition-transform shrink-0', expanded ? 'rotate-90' : '')}
+          />
+          <input
+            type="checkbox"
+            checked={isEnabled}
+            onChange={e => {
+              e.stopPropagation();
+              onToggleEnabled();
+            }}
+            onClick={e => e.stopPropagation()}
+            className="h-3.5 w-3.5 rounded accent-[#359FA0] shrink-0"
+          />
+          <span
+            className={cn(
+              'text-xs font-medium truncate',
+              isEnabled ? 'text-[#172B2D]' : 'text-[#637877]',
+            )}>
+            {displayName}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={e => {
             e.stopPropagation();
-            onToggleEnabled();
+            onToggleSafety();
           }}
-          onClick={e => e.stopPropagation()}
-          className="h-3.5 w-3.5 rounded accent-[#359FA0]"
-        />
-        <span
+          title={
+            requiresConfirm
+              ? 'Safety Guard: Ask confirmation before auto-running (click to allow Auto)'
+              : 'Safety Guard: Auto-run allowed (click to require Confirm)'
+          }
           className={cn(
-            'text-xs font-medium',
-            isEnabled ? 'text-[#172B2D]' : 'text-[#637877]',
+            'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border shrink-0 transition-colors',
+            requiresConfirm
+              ? 'bg-[#FCE8E4] border-[#E8B2AA] text-[#C94A38] hover:bg-[#F7D7D0]'
+              : 'bg-[#E2F4F2] border-[#B6DFDC] text-[#287C7D] hover:bg-[#D5EEEC]',
           )}>
-          {displayName}
-        </span>
+          {requiresConfirm ? 'Ask' : 'Auto'}
+        </button>
       </div>
 
       {expanded && (
@@ -108,11 +149,28 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
   const { tools: storeTools } = useAvailableTools();
   const { executions, isExecuting } = useToolExecution();
   const { enabledTools, enableTool, disableTool, enableAllTools, disableAllTools, isToolEnabled, loadToolEnablementState, isLoadingEnablement } = useToolEnablement();
+  const setEnabledTools = useToolStore(s => s.setEnabledTools);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedTools, setExpandedTools] = useState<Set<string>>(new Set());
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(loadExpandedGroups);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  // Workspace Presets & Safety Guard Reactivity
+  const [presets, setPresets] = useState<WorkspacePreset[]>(() => loadWorkspacePresets());
+  const [activePresetId, setActivePresetId] = useState<string>('');
+  const [addingPreset, setAddingPreset] = useState(false);
+  const [presetNameInput, setPresetNameInput] = useState('');
+  const [safetyRev, setSafetyRev] = useState(0);
+
+  useEffect(() => {
+    const syncFeatures = () => {
+      setPresets(loadWorkspacePresets());
+      setSafetyRev(r => r + 1);
+    };
+    window.addEventListener('artcraft:studio-features-updated', syncFeatures);
+    return () => window.removeEventListener('artcraft:studio-features-updated', syncFeatures);
+  }, []);
 
   // Use tools from store if available, fallback to props
   const effectiveTools = storeTools.length > 0 ? storeTools : tools;
@@ -237,8 +295,34 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
   };
 
   const handleDisableAll = () => {
+    setActivePresetId('');
     disableAllTools();
     logMessage('[AvailableTools] All tools disabled');
+  };
+
+  const handleApplyPreset = (preset: WorkspacePreset) => {
+    const allNames = effectiveTools.map(t => t.name);
+    const nextNames = preset.builtin
+      ? matchBuiltinPresetTools(preset.matcher, allNames)
+      : (preset.toolNames || []).filter(n => allNames.includes(n));
+    setEnabledTools(nextNames);
+    setActivePresetId(preset.id);
+    logMessage(`[AvailableTools] Applied preset "${preset.name}" (${nextNames.length} tools)`);
+  };
+
+  const handleCreatePreset = () => {
+    if (!presetNameInput.trim()) return;
+    const saved = saveCustomWorkspacePreset(presetNameInput, Array.from(enabledTools));
+    setPresets(loadWorkspacePresets());
+    setActivePresetId(saved.id);
+    setPresetNameInput('');
+    setAddingPreset(false);
+  };
+
+  const handleDeletePreset = (id: string) => {
+    deleteCustomWorkspacePreset(id);
+    setPresets(loadWorkspacePresets());
+    if (activePresetId === id) setActivePresetId('');
   };
 
   // Group-level operations
@@ -327,6 +411,73 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
             </button>
           </div>
         </div>
+
+        {/* Workspace Presets Strip */}
+        <div className="flex flex-wrap items-center gap-1 pt-0.5">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#287C7D] mr-0.5">Presets</span>
+          {presets.map(preset => {
+            const active = activePresetId === preset.id;
+            return (
+              <span
+                key={preset.id}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors',
+                  active
+                    ? 'bg-[#359FA0] border-[#287C7D] text-[#FFFDF5]'
+                    : 'bg-[#FFF8E6] border-[#DFCA96] text-[#172B2D] hover:bg-[#F3DFAD]',
+                )}>
+                <button
+                  type="button"
+                  onClick={() => handleApplyPreset(preset)}
+                  className="leading-none">
+                  {preset.name}
+                </button>
+                {!preset.builtin && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeletePreset(preset.id)}
+                    title={`Delete preset ${preset.name}`}
+                    className={cn(
+                      'ml-0.5 leading-none font-bold',
+                      active ? 'text-[#FFFDF5]/80 hover:text-[#FFFDF5]' : 'text-[#C94A38]',
+                    )}>
+                    ×
+                  </button>
+                )}
+              </span>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setAddingPreset(v => !v)}
+            className="rounded-full border border-[#DFCA96] bg-[#FFFDF5] px-2 py-0.5 text-[10px] font-bold text-[#D95D22] hover:bg-[#FDF3D6]">
+            {addingPreset ? 'Close' : '+ Save'}
+          </button>
+        </div>
+
+        {addingPreset && (
+          <div className="flex items-center gap-1.5 pt-0.5">
+            <input
+              type="text"
+              value={presetNameInput}
+              onChange={e => setPresetNameInput(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleCreatePreset();
+                }
+              }}
+              placeholder="Preset name (e.g. FigCraft Core)"
+              className="flex-1 h-7 px-2 text-xs rounded border border-[#DFCA96] bg-[#FFFDF5] text-[#172B2D] placeholder:text-[#637877] focus:outline-none focus:border-[#359FA0]"
+            />
+            <button
+              type="button"
+              onClick={handleCreatePreset}
+              className="h-7 px-2.5 rounded bg-[#FF8C52] hover:bg-[#F0783D] text-[11px] font-bold text-[#FFFDF5]">
+              Save
+            </button>
+          </div>
+        )}
       </div>
 
       {(isRefreshing || isLoadingEnablement) && (
@@ -405,14 +556,22 @@ const AvailableTools: React.FC<AvailableToolsProps> = ({ tools, onExecute, onRef
                   <div className="bg-[#FFF8E6]">
                     {tools.map(tool => {
                       const toolName = tool.originalName || tool.name;
+                      // safetyRev dependency ensures lock badge updates cleanly
+                      void safetyRev;
+                      const reqConfirm = shouldRequireConfirmation(toolName);
                       return (
                         <ToolItem
                           key={toolName}
                           tool={tool}
                           isEnabled={isToolEnabled(toolName)}
+                          requiresConfirm={reqConfirm}
                           expanded={expandedTools.has(toolName)}
                           onToggleExpand={() => toggleToolExpansion(toolName)}
                           onToggleEnabled={() => handleToggleTool(toolName)}
+                          onToggleSafety={() => {
+                            toggleToolSafetyLock(toolName);
+                            setSafetyRev(r => r + 1);
+                          }}
                         />
                       );
                     })}
