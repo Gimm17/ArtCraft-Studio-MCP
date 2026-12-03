@@ -1486,6 +1486,7 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
             overflow: 'hidden',
             backgroundColor: theme.mainBackground,
             border: `1px solid ${theme.borderColor}`,
+            colorScheme: 'light',
           }}>
           <button
             className="mcp-close-button"

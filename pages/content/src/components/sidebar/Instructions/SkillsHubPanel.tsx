@@ -273,8 +273,28 @@ const SkillsHubPanel: React.FC<SkillsHubPanelProps> = ({ adapter }) => {
                           type="checkbox"
                           checked={isActive}
                           onChange={() => handleToggle(skill.id)}
-                          className="mt-0.5 h-3.5 w-3.5 rounded accent-[#359FA0] shrink-0"
+                          className="sr-only"
                         />
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'mt-0.5 h-3.5 w-3.5 rounded border inline-flex items-center justify-center shrink-0 transition-colors',
+                            isActive
+                              ? 'bg-[#359FA0] border-[#287C7D]'
+                              : 'bg-[#FFF8E6] border-[#C9B178]',
+                          )}>
+                          {isActive && (
+                            <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
+                              <path
+                                d="M2.5 6.2L5 8.7L9.5 3.5"
+                                stroke="#FFFDF5"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          )}
+                        </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1 flex-wrap">
                             <span className="text-[11px] font-bold text-[#172B2D] truncate">{skill.name}</span>

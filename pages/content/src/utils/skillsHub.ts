@@ -115,15 +115,23 @@ function parseFrontmatter(raw: string): { meta: Record<string, string>; body: st
   const fm = normalized.slice(4, endIdx);
   const body = normalized.slice(endIdx + 4).trim();
   const meta: Record<string, string> = {};
-  for (const line of fm.split('\n')) {
-    const m = line.match(/^([a-zA-Z0-9_-]+)\s*:\s*(.*)$/);
-    if (m) {
-      let val = m[2].trim();
-      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-        val = val.slice(1, -1);
+  const lines = fm.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^([a-zA-Z0-9_-]+)\s*:\s*(.*)$/);
+    if (!m) continue;
+    let val = m[2].trim();
+    if (val === '>' || val === '|' || val === '>-' || val === '|-') {
+      const collected: string[] = [];
+      while (i + 1 < lines.length && (/^\s+/.test(lines[i + 1]) || lines[i + 1].trim() === '')) {
+        i++;
+        const part = lines[i].trim();
+        if (part) collected.push(part);
       }
-      meta[m[1]] = val;
+      val = collected.join(' ').trim();
+    } else if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
     }
+    meta[m[1]] = val;
   }
   return { meta, body };
 }

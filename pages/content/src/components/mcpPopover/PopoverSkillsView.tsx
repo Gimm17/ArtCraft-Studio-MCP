@@ -134,7 +134,7 @@ const PopoverSkillsView: React.FC<PopoverSkillsViewProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minHeight: 0, colorScheme: 'light' }}>
       <input
         ref={fileInputRef}
         type="file"
@@ -289,13 +289,40 @@ const PopoverSkillsView: React.FC<PopoverSkillsViewProps> = ({
                   minWidth: 0,
                   boxSizing: 'border-box',
                 }}>
-                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 6, cursor: 'pointer', minWidth: 0 }}>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 7, cursor: 'pointer', minWidth: 0 }}>
                   <input
                     type="checkbox"
                     checked={isActive}
                     onChange={() => handleToggle(skill.id)}
-                    style={{ marginTop: 2, accentColor: '#359FA0', flexShrink: 0 }}
+                    style={{ position: 'absolute', opacity: 0, width: 0, height: 0, pointerEvents: 'none' }}
                   />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginTop: 1,
+                      borderRadius: 4,
+                      border: `1.5px solid ${isActive ? '#287C7D' : '#C9B178'}`,
+                      background: isActive ? '#359FA0' : '#FFF8E6',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      transition: 'all 120ms ease',
+                    }}>
+                    {isActive && (
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                        <path
+                          d="M2.5 6.2L5 8.7L9.5 3.5"
+                          stroke="#FFFDF5"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+                  </span>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
                       <span
