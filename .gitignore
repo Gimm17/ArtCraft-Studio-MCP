@@ -50,6 +50,7 @@ tasks.json
 tasks/
 
 # Local-only source (intentionally untracked; do not commit — may hold local config)
+chrome-extension/public/skills-pack.json
 chrome-extension/src/mcpclient/architecture-option-3-plugin-based.md
 pages/content/src/plugins/adapters/gemini-migration-guide.md
 pages/content/src/plugins/adapters/scira.adapter.ts

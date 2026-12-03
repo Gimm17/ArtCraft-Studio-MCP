@@ -65,6 +65,7 @@
 | **Multi-Server Switcher** | Edit URL manually inside settings | **1-Click Bridge Dropdown** (`Local :3006`, Staging, Custom SSE/WS/HTTP profiles) inside the top status card |
 | **Live Activity Console** | Console logs hidden in DevTools | **Deep Ink `#172B2D` Activity Tab** with live latency (`ms`), payload byte size, JSON args/response inspector, `Copy JSON`, &amp; 1-click `Re-run` |
 | **Quick Prompt Chips** | Manual typing every time | **Editable 1-Click Prompt Chips** inside both the Sidebar and Gemini inline popover |
+| **Antigravity Skills Hub** | Not supported | **Built-in Skills Hub** (search, category filters, toggle auto-inject, 1-click `+ Chat` / file attach, `.md`/`.json` import, &amp; `pnpm sync-skills`) |
 | **Window Split View** | Not available | **Built-in `chrome.windows` Split Manager**: `42% Left` Studio, `50/50 Dual` Tab Split, &amp; `Restore` |
 | **Live Draw &amp; Visual Preview** | Text-only tool results | **Progressive `batch`/`command_batch` Engine** (`0ms` / `50ms` / `110ms` + `Auto Zoom Fit`) &amp; **Universal Visual Capture** (`screenshot`, `render_preview`, `render_page`, `render_photo`) for all ArtCraft &amp; Playwright MCPs |
 | **Gemini Web 2026 Fixes** | Standard submission | Quill-safe `execCommand` insertion, Periodic Table misclick prevention, residual `&lt;function_result&gt;` cleanup, &amp; **6-Turn Auto-Pilot Loop Guard** |
@@ -97,9 +98,10 @@ CLI_CEB_DEV=false
 CLI_CEB_FIREFOX=false
 ```
 
-Build the bundle into `dist/`:
+Build the bundle into `dist/` (and optionally sync local `~/.gemini/config/skills` + `~/.agents/skills` first):
 
 ```bash
+pnpm sync-skills   # optional: bundles your local SKILL.md library locally (gitignored)
 pnpm base-build
 ```
 

@@ -14,6 +14,16 @@ import {
   deleteQuickPrompt,
   type QuickPrompt,
 } from '../../../utils/studioFeatures';
+import {
+  SKILLS_HUB_EVENT,
+  buildActiveSkillsBlock,
+  fetchBundledSkillsPack,
+  loadActiveSkillIds,
+  loadCustomSkills,
+  mergeAllSkills,
+  type StudioSkill,
+} from '../../../utils/skillsHub';
+import SkillsHubPanel from './SkillsHubPanel';
 
 // Create a global shared state for instructions
 
@@ -131,10 +141,28 @@ const InstructionManager: React.FC<InstructionManagerProps> = ({ adapter, tools 
   const [qpText, setQpText] = useState('');
   const [insertedChipId, setInsertedChipId] = useState<string | null>(null);
 
+  // Antigravity Skills Hub state
+  const [bundledSkills, setBundledSkills] = useState<StudioSkill[]>([]);
+  const [customSkills, setCustomSkills] = useState<StudioSkill[]>(() => loadCustomSkills());
+  const [activeSkillIds, setActiveSkillIds] = useState<string[]>(() => loadActiveSkillIds());
+
   useEffect(() => {
-    const sync = () => setQuickPrompts(loadQuickPrompts());
-    window.addEventListener('artcraft:studio-features-updated', sync);
-    return () => window.removeEventListener('artcraft:studio-features-updated', sync);
+    let alive = true;
+    void fetchBundledSkillsPack().then(pack => {
+      if (alive) setBundledSkills(pack);
+    });
+    const syncPrompts = () => setQuickPrompts(loadQuickPrompts());
+    const syncSkills = () => {
+      setCustomSkills(loadCustomSkills());
+      setActiveSkillIds(loadActiveSkillIds());
+    };
+    window.addEventListener('artcraft:studio-features-updated', syncPrompts);
+    window.addEventListener(SKILLS_HUB_EVENT, syncSkills);
+    return () => {
+      alive = false;
+      window.removeEventListener('artcraft:studio-features-updated', syncPrompts);
+      window.removeEventListener(SKILLS_HUB_EVENT, syncSkills);
+    };
   }, []);
 
   const handleInsertQuickPrompt = (qp: QuickPrompt) => {
@@ -181,10 +209,15 @@ const InstructionManager: React.FC<InstructionManagerProps> = ({ adapter, tools 
     return tools.filter(tool => isToolEnabled(tool.name));
   }, [tools, isToolEnabled, enabledToolsSet]);
 
-  // Memoize custom instructions key to prevent unnecessary updates
+  const activeSkillsBlock = useMemo(() => {
+    const merged = mergeAllSkills(bundledSkills, customSkills);
+    return buildActiveSkillsBlock(merged, activeSkillIds);
+  }, [bundledSkills, customSkills, activeSkillIds]);
+
+  // Memoize custom instructions + active skills key to prevent unnecessary updates
   const customInstructionsKey = useMemo(() => {
-    return `${customInstructionsEnabled}:${customInstructions}`;
-  }, [customInstructions, customInstructionsEnabled]);
+    return `${customInstructionsEnabled}:${customInstructions}:${activeSkillsBlock}`;
+  }, [customInstructions, customInstructionsEnabled, activeSkillsBlock]);
 
   // Update local state when preferences change
   useEffect(() => {
@@ -192,18 +225,22 @@ const InstructionManager: React.FC<InstructionManagerProps> = ({ adapter, tools 
     setCustomInstructionsEnabled(preferences.customInstructionsEnabled || false);
   }, [preferences]);
 
-  // Generate instructions with custom instructions - memoized to prevent excessive calls
+  // Generate instructions with custom instructions + active Antigravity skills
   const generateCurrentInstructions = useCallback(() => {
-    // return generateInstructions(enabledTools, customInstructions, customInstructionsEnabled);
+    const userCustom = customInstructionsEnabled ? customInstructions.trim() : '';
+    const mergedCustom = [userCustom, activeSkillsBlock].filter(Boolean).join('\n\n');
+    const mergedEnabled = Boolean(mergedCustom);
 
-    // if (adapter.name === 'OpenRouterAdapter') {
-    //   return generateInstructions(enabledTools, customInstructions, customInstructionsEnabled);
-    // }
+    if (!enabledTools || enabledTools.length === 0) {
+      if (activeSkillsBlock) {
+        return `[ArtCraft Studio Skills — provided by the user's browser extension]\n\n${mergedCustom}\n\nUser request starts here:\n`;
+      }
+    }
 
     return preferences.promptMode === 'full'
-      ? generateInstructionsJson(enabledTools, customInstructions, customInstructionsEnabled)
-      : generateInstructionsCompact(enabledTools, customInstructions, customInstructionsEnabled);
-  }, [enabledTools, customInstructions, customInstructionsEnabled, preferences.promptMode]);
+      ? generateInstructionsJson(enabledTools, mergedCustom, mergedEnabled)
+      : generateInstructionsCompact(enabledTools, mergedCustom, mergedEnabled);
+  }, [enabledTools, customInstructions, customInstructionsEnabled, activeSkillsBlock, preferences.promptMode]);
 
   // Memoize the actual current instructions to prevent unnecessary re-calculations
   const currentInstructions = useMemo(() => {
@@ -474,6 +511,9 @@ const InstructionManager: React.FC<InstructionManagerProps> = ({ adapter, tools 
           )}
         </div>
       </div>
+
+      {/* Antigravity Skills Hub (117+ local skills & custom .md import) */}
+      <SkillsHubPanel adapter={adapter} />
 
       {/* Custom Instructions Panel */}
       <div className="rounded-lg bg-[#FFF8E6] shadow-sm border border-[#D6BE85] sidebar-card">

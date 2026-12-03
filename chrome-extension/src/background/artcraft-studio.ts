@@ -1012,3 +1012,23 @@ async function executeMcpToolWithLiveDrawInner(
     standaloneState.currentLayer = '';
   }
 }
+
+let cachedSkillsPack: { count: number; skills: any[] } | null = null;
+
+export async function getSkillsPack(): Promise<{ count: number; skills: any[] }> {
+  if (cachedSkillsPack) return cachedSkillsPack;
+  try {
+    const url = chrome.runtime.getURL('skills-pack.json');
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) {
+      cachedSkillsPack = { count: 0, skills: [] };
+      return cachedSkillsPack;
+    }
+    const data = await resp.json();
+    const skills = Array.isArray(data?.skills) ? data.skills : [];
+    cachedSkillsPack = { count: skills.length, skills };
+    return cachedSkillsPack;
+  } catch {
+    return { count: 0, skills: [] };
+  }
+}

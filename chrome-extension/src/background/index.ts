@@ -35,6 +35,7 @@ import {
   getStudioTelemetry,
   clearStudioTelemetry,
   recordStudioTelemetry,
+  getSkillsPack,
 } from './artcraft-studio';
 
 // Import message types for type safety
@@ -840,6 +841,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     clearStudioTelemetry();
     sendResponse({ success: true, entries: [] });
     return false;
+  }
+
+  if (message.type === 'artcraft:get-skills-pack') {
+    void getSkillsPack()
+      .then(pack => sendResponse({ success: true, ...pack }))
+      .catch(() => sendResponse({ success: true, count: 0, skills: [] }));
+    return true;
   }
 
   if (message.type === 'artcraft:rerun-tool') {
