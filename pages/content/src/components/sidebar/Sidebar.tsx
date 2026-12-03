@@ -871,7 +871,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
             isTransitioning ? 'will-change-transform' : '',
           )}
           style={{ width: `${sidebarWidth}px` }}>
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col h-full overflow-y-auto overscroll-contain">
             {/* Critical Error Display - Only show for severe failures, never block UI */}
             {initializationError && (
               <div className="bg-[#FCE8E4] border-b border-[#E8B2AA] p-2.5 flex-shrink-0">
@@ -915,7 +915,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
             )}
 
             {/* Status and Live Canvas section */}
-            <div className="py-2 px-2.5 space-y-2 overflow-y-auto flex-shrink-0">
+            <div className="py-2 px-2.5 space-y-2 flex-shrink-0">
               <ServerStatus status={serverStatus} />
               <LiveCanvasPreview />
               <ConsentBanner />
@@ -947,7 +947,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
             </div>
 
             {/* Tab Content Area - scrollable area with flex-grow to fill available space */}
-            <div className="flex-1 min-h-0 px-2.5 py-2.5 overflow-hidden bg-[#FFF0C5]">
+            <div className="flex-1 min-h-[240px] px-2.5 py-2.5 overflow-hidden bg-[#FFF0C5]">
               {/* AvailableTools */}
               <div
                 className={cn(
