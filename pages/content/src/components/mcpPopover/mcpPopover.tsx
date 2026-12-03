@@ -4,11 +4,20 @@ import { createPortal } from 'react-dom';
 import { useCurrentAdapter, useUserPreferences, useMCPState } from '../../hooks';
 import PopoverPortal from './PopoverPortal';
 import TabPickerPanel from './TabPickerPanel';
+import PopoverSkillsView from './PopoverSkillsView';
 import { instructionsState } from '../sidebar/Instructions/InstructionManager';
 import { AutomationService } from '../../services/automation.service';
 import { createLogger } from '@extension/shared/lib/logger';
 import { telemetry } from '../../utils/telemetry';
 import { loadQuickPrompts, type QuickPrompt } from '../../utils/studioFeatures';
+import {
+  SKILLS_HUB_EVENT,
+  fetchBundledSkillsPack,
+  loadActiveSkillIds,
+  loadCustomSkills,
+  mergeAllSkills,
+  type StudioSkill,
+} from '../../utils/skillsHub';
 
 
 const logger = createLogger('mcpPopover');
@@ -761,19 +770,60 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
   const [isSidebarVisible, setIsSidebarVisible] = useState(true); // Track sidebar visibility
   const [quickPrompts, setQuickPrompts] = useState<QuickPrompt[]>(() => loadQuickPrompts());
   const [activeChipId, setActiveChipId] = useState<string | null>(null);
+  const [popoverTab, setPopoverTab] = useState<'instructions' | 'skills'>('instructions');
+  const [bundledSkills, setBundledSkills] = useState<StudioSkill[]>([]);
+  const [skillsMeta, setSkillsMeta] = useState<{ active: number; total: number }>({ active: 0, total: 0 });
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let alive = true;
+    const recomputeMeta = (pack: StudioSkill[]) => {
+      const merged = mergeAllSkills(pack, loadCustomSkills());
+      const activeSet = new Set(loadActiveSkillIds());
+      setSkillsMeta({
+        active: merged.filter(s => activeSet.has(s.id)).length,
+        total: merged.length,
+      });
+    };
+    void fetchBundledSkillsPack().then(pack => {
+      if (!alive) return;
+      setBundledSkills(pack);
+      recomputeMeta(pack);
+    });
     const sync = () => setQuickPrompts(loadQuickPrompts());
+    const syncSkills = () => recomputeMeta(bundledSkills);
     window.addEventListener('artcraft:studio-features-updated', sync);
-    return () => window.removeEventListener('artcraft:studio-features-updated', sync);
-  }, []);
+    window.addEventListener(SKILLS_HUB_EVENT, syncSkills);
+    return () => {
+      alive = false;
+      window.removeEventListener('artcraft:studio-features-updated', sync);
+      window.removeEventListener(SKILLS_HUB_EVENT, syncSkills);
+    };
+  }, [bundledSkills.length]);
 
   const handleQuickPromptClick = (qp: QuickPrompt) => {
     if (!isAdapterActive || !insertText) return;
     void insertText(qp.text);
     setActiveChipId(qp.id);
     setTimeout(() => setActiveChipId(null), 1000);
+  };
+
+  const handleSkillInsertText = async (text: string): Promise<boolean> => {
+    if (!isAdapterActive || !insertText) return false;
+    try {
+      return Boolean(await insertText(text, { source: 'skills-hub' }));
+    } catch {
+      return false;
+    }
+  };
+
+  const handleSkillAttachFile = async (file: File): Promise<boolean> => {
+    if (!isAdapterActive || !attachFile) return false;
+    try {
+      return Boolean(await attachFile(file));
+    } catch {
+      return false;
+    }
   };
   const buttonRef = useRef<HTMLButtonElement>(null);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -1426,9 +1476,10 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
           style={{
             display: 'flex',
             flexDirection: 'row',
-            minHeight: 280,
+            minHeight: 360,
             padding: 0,
-            width: '650px',
+            width: '700px',
+            maxWidth: '94vw',
             position: 'relative',
             borderRadius: '16px',
             boxShadow: theme.boxShadow,
@@ -1533,164 +1584,222 @@ export const MCPPopover: React.FC<MCPPopoverProps> = ({ toggleStateManager, adap
               Browser Tabs
             </button>
           </div>
-          {/* Instruction panel column */}
+          {/* Instruction / Skills Hub column */}
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               flex: 1,
-              padding: '16px 20px 16px 20px',
+              padding: '14px 18px 14px 18px',
               background: theme.mainBackground,
               boxSizing: 'border-box',
-              overflow: 'auto',
+              overflow: 'hidden',
+              minWidth: 0,
             }}>
             <div
               style={{
-                fontWeight: 700,
-                fontSize: 14,
-                marginBottom: 12,
-                letterSpacing: 0.2,
-                color: theme.primaryText,
-                paddingBottom: 6,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                marginBottom: 10,
+                paddingBottom: 8,
+                paddingRight: 28,
                 borderBottom: `1px solid ${theme.dividerColor}`,
               }}>
-              Active Tool Instructions
-            </div>
-            <div
-              className="mcp-instructions-container"
-              style={{
-                flex: 1,
-                minHeight: 180,
-                maxHeight: 320,
-                overflowY: 'auto',
-                overflowX: 'auto',
-                margin: '0 0 14px 0',
-                whiteSpace: 'pre-wrap',
-                width: '100%',
-                boxSizing: 'border-box',
-                backgroundColor: '#172B2D',
-                color: '#D2E5E6',
-                border: '1px solid #2C4C4F',
-                boxShadow: theme.innerShadow,
-              }}>
-              {instructions || (
-                <div style={{ 
-                  color: '#8AD6D1', 
-                  fontStyle: 'italic',
-                  padding: '10px',
-                  textAlign: 'center' 
-                }}>
-                  {!instructionsState.instructions 
-                    ? 'Loading instructions...' 
-                    : 'Generating instructions...'
-                  }
-                </div>
-              )}
-            </div>
-            {/* Quick Prompts Strip */}
-            {quickPrompts.length > 0 && (
-              <div
+              <button
+                type="button"
+                onClick={() => setPopoverTab('instructions')}
                 style={{
-                  display: 'flex',
+                  padding: '5px 11px',
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  borderRadius: 7,
+                  border: `1px solid ${popoverTab === 'instructions' ? '#359FA0' : 'transparent'}`,
+                  background: popoverTab === 'instructions' ? '#FFF8E6' : 'transparent',
+                  color: popoverTab === 'instructions' ? '#172B2D' : '#546D6E',
+                  cursor: 'pointer',
+                }}>
+                Active Tool Instructions
+              </button>
+              <button
+                type="button"
+                onClick={() => setPopoverTab('skills')}
+                style={{
+                  display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  flexWrap: 'wrap',
-                  marginBottom: 10,
-                }}>
-                <span style={{ fontSize: 10, fontWeight: 700, color: '#287C7D', textTransform: 'uppercase' }}>
-                  Quick
-                </span>
-                {quickPrompts.slice(0, 5).map(qp => {
-                  const ok = activeChipId === qp.id;
-                  return (
-                    <button
-                      key={qp.id}
-                      type="button"
-                      title={qp.text}
-                      onClick={() => handleQuickPromptClick(qp)}
-                      style={{
-                        padding: '4px 9px',
-                        fontSize: 11,
-                        fontWeight: 600,
-                        borderRadius: 999,
-                        border: `1px solid ${ok ? '#359FA0' : '#DFCA96'}`,
-                        background: ok ? '#359FA0' : '#FFF8E6',
-                        color: ok ? '#FFFDF5' : '#172B2D',
-                        cursor: 'pointer',
-                      }}>
-                      {ok ? 'Inserted ✓' : qp.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <div
-              style={{
-                display: 'flex',
-                gap: 10,
-                justifyContent: 'space-between',
-                width: '100%',
-                marginTop: 0,
-                marginBottom: 4,
-              }}>
-              <button
-                className="mcp-instruction-btn"
-                style={{
-                  flex: 1,
-                  padding: '10px 0',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  borderRadius: 8,
-                  border: `1px solid #DFCA96`,
-                  background: '#FFF8E6',
-                  cursor: 'pointer',
-                  color: '#172B2D',
-                }}
-                onClick={handleCopy}
-                onMouseEnter={e => (e.currentTarget.style.background = '#FDF3D6')}
-                onMouseLeave={e => (e.currentTarget.style.background = '#FFF8E6')}
-                type="button">
-                {copyStatus}
-              </button>
-              <button
-                className="mcp-instruction-btn"
-                style={{
-                  flex: 1,
-                  padding: '10px 0',
-                  fontSize: 13,
+                  padding: '5px 11px',
+                  fontSize: 12.5,
                   fontWeight: 700,
-                  borderRadius: 8,
-                  border: '1px solid #D95D22',
-                  background: '#FF8C52',
+                  borderRadius: 7,
+                  border: `1px solid ${popoverTab === 'skills' ? '#359FA0' : 'transparent'}`,
+                  background: popoverTab === 'skills' ? '#FFF8E6' : 'transparent',
+                  color: popoverTab === 'skills' ? '#172B2D' : '#546D6E',
                   cursor: 'pointer',
-                  color: '#FFFDF5',
-                }}
-                onClick={handleInsert}
-                onMouseEnter={e => (e.currentTarget.style.background = '#F0783D')}
-                onMouseLeave={e => (e.currentTarget.style.background = '#FF8C52')}
-                type="button">
-                {insertStatus}
-              </button>
-              <button
-                className="mcp-instruction-btn"
-                style={{
-                  flex: 1,
-                  padding: '10px 0',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  borderRadius: 8,
-                  border: `1px solid #DFCA96`,
-                  background: '#FFF8E6',
-                  cursor: 'pointer',
-                  color: '#172B2D',
-                }}
-                onClick={handleAttach}
-                onMouseEnter={e => (e.currentTarget.style.background = '#FDF3D6')}
-                onMouseLeave={e => (e.currentTarget.style.background = '#FFF8E6')}
-                type="button">
-                {attachStatus}
+                }}>
+                Skills Hub
+                <span
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    padding: '1px 6px',
+                    borderRadius: 999,
+                    background: '#E2F4F2',
+                    color: '#287C7D',
+                    border: '1px solid #B6DFDC',
+                  }}>
+                  {skillsMeta.active}/{skillsMeta.total}
+                </span>
               </button>
             </div>
+
+            {popoverTab === 'skills' ? (
+              <PopoverSkillsView
+                onInsertText={handleSkillInsertText}
+                onAttachFile={handleSkillAttachFile}
+                canAttach={Boolean(activePlugin?.capabilities?.includes('file-attachment') && attachFile)}
+                fileMimeType={activePlugin?.name === 'Gemini' || activePlugin?.name === 'Perplexity' ? 'text/plain' : 'text/markdown'}
+                fileExtension={activePlugin?.name === 'Gemini' || activePlugin?.name === 'Perplexity' ? '.txt' : '.md'}
+              />
+            ) : (
+              <>
+                <div
+                  className="mcp-instructions-container"
+                  style={{
+                    flex: 1,
+                    minHeight: 180,
+                    maxHeight: 320,
+                    overflowY: 'auto',
+                    overflowX: 'auto',
+                    margin: '0 0 14px 0',
+                    whiteSpace: 'pre-wrap',
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    backgroundColor: '#172B2D',
+                    color: '#D2E5E6',
+                    border: '1px solid #2C4C4F',
+                    boxShadow: theme.innerShadow,
+                  }}>
+                  {instructions || (
+                    <div style={{
+                      color: '#8AD6D1',
+                      fontStyle: 'italic',
+                      padding: '10px',
+                      textAlign: 'center'
+                    }}>
+                      {!instructionsState.instructions
+                        ? 'Loading instructions...'
+                        : 'Generating instructions...'
+                      }
+                    </div>
+                  )}
+                </div>
+                {/* Quick Prompts Strip */}
+                {quickPrompts.length > 0 && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      flexWrap: 'wrap',
+                      marginBottom: 10,
+                    }}>
+                    <span style={{ fontSize: 10, fontWeight: 700, color: '#287C7D', textTransform: 'uppercase' }}>
+                      Quick
+                    </span>
+                    {quickPrompts.slice(0, 5).map(qp => {
+                      const ok = activeChipId === qp.id;
+                      return (
+                        <button
+                          key={qp.id}
+                          type="button"
+                          title={qp.text}
+                          onClick={() => handleQuickPromptClick(qp)}
+                          style={{
+                            padding: '4px 9px',
+                            fontSize: 11,
+                            fontWeight: 600,
+                            borderRadius: 999,
+                            border: `1px solid ${ok ? '#359FA0' : '#DFCA96'}`,
+                            background: ok ? '#359FA0' : '#FFF8E6',
+                            color: ok ? '#FFFDF5' : '#172B2D',
+                            cursor: 'pointer',
+                          }}>
+                          {ok ? 'Inserted ✓' : qp.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: 10,
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    marginTop: 0,
+                    marginBottom: 4,
+                  }}>
+                  <button
+                    className="mcp-instruction-btn"
+                    style={{
+                      flex: 1,
+                      padding: '10px 0',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      borderRadius: 8,
+                      border: `1px solid #DFCA96`,
+                      background: '#FFF8E6',
+                      cursor: 'pointer',
+                      color: '#172B2D',
+                    }}
+                    onClick={handleCopy}
+                    onMouseEnter={e => (e.currentTarget.style.background = '#FDF3D6')}
+                    onMouseLeave={e => (e.currentTarget.style.background = '#FFF8E6')}
+                    type="button">
+                    {copyStatus}
+                  </button>
+                  <button
+                    className="mcp-instruction-btn"
+                    style={{
+                      flex: 1,
+                      padding: '10px 0',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      borderRadius: 8,
+                      border: '1px solid #D95D22',
+                      background: '#FF8C52',
+                      cursor: 'pointer',
+                      color: '#FFFDF5',
+                    }}
+                    onClick={handleInsert}
+                    onMouseEnter={e => (e.currentTarget.style.background = '#F0783D')}
+                    onMouseLeave={e => (e.currentTarget.style.background = '#FF8C52')}
+                    type="button">
+                    {insertStatus}
+                  </button>
+                  <button
+                    className="mcp-instruction-btn"
+                    style={{
+                      flex: 1,
+                      padding: '10px 0',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      borderRadius: 8,
+                      border: `1px solid #DFCA96`,
+                      background: '#FFF8E6',
+                      cursor: 'pointer',
+                      color: '#172B2D',
+                    }}
+                    onClick={handleAttach}
+                    onMouseEnter={e => (e.currentTarget.style.background = '#FDF3D6')}
+                    onMouseLeave={e => (e.currentTarget.style.background = '#FFF8E6')}
+                    type="button">
+                    {attachStatus}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </PopoverPortal>
