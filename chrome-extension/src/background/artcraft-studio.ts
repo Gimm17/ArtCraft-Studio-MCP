@@ -246,7 +246,15 @@ function extractImageDataUrlFromMcpResult(res: any): string | null {
     if (typeof rawDataUrl === 'string' && rawDataUrl.startsWith('data:image/')) {
       return rawDataUrl;
     }
-    const rawB64 = parsed.png_base64 || parsed.image_base64 || parsed.base64 || parsed.image;
+    const rawB64 =
+      parsed.png_base64 ||
+      parsed.image_base64 ||
+      parsed.preview_base64 ||
+      parsed.render_base64 ||
+      parsed.page_base64 ||
+      parsed.thumbnail ||
+      parsed.base64 ||
+      parsed.image;
     if (typeof rawB64 === 'string' && rawB64.length > 64) {
       return rawB64.startsWith('data:image/') ? rawB64 : `data:image/png;base64,${rawB64}`;
     }
@@ -302,15 +310,22 @@ export function updateStudioKnownTools(tools: Array<{ name?: string }>): void {
   }
 }
 
+const ARTCRAFT_SUITE_RE =
+  /(figcraft|designcraft|deckcraft|wordcraft|lightcraft|gridcraft|anicraft|cadcraft|effectcraft|filmcraft|mailcraft|materialcraft|pdfcraft|photocraft|solidcraft|soundcraft|texturecraft|vectorcraft|craft_anything)/i;
+
 function hasVisualCapabilities(): boolean {
   if (standaloneState.hasPreview) return true;
   for (const name of cachedMcpToolNames) {
     const lower = name.toLowerCase();
     if (
-      lower.includes('figcraft') ||
+      ARTCRAFT_SUITE_RE.test(lower) ||
       lower.endsWith('screenshot') ||
+      lower.endsWith('render_preview') ||
+      lower.endsWith('render_page') ||
+      lower.endsWith('render_photo') ||
       lower === 'batch' ||
       lower.endsWith('.batch') ||
+      lower.endsWith('command_batch') ||
       lower.includes('take_screenshot')
     ) {
       return true;
@@ -328,6 +343,26 @@ function findToolWithSuffix(suffix: string, preferredPrefix = ''): string | null
     if (name.endsWith(`.${suffix}`) || name.endsWith(`_${suffix}`)) {
       return name;
     }
+  }
+  return null;
+}
+
+function findVisualPreviewTool(preferredPrefix = ''): { tool: string; kind: 'screenshot' | 'render' } | null {
+  for (const cand of ['screenshot', 'take_screenshot']) {
+    const found = findToolWithSuffix(cand, preferredPrefix);
+    if (found) return { tool: found, kind: 'screenshot' };
+  }
+  for (const cand of ['render_preview', 'render_page', 'render_photo', 'render_frame', 'render_scene']) {
+    const found = findToolWithSuffix(cand, preferredPrefix);
+    if (found) return { tool: found, kind: 'render' };
+  }
+  return null;
+}
+
+function findInspectTool(preferredPrefix = ''): string | null {
+  for (const cand of ['inspect_document', 'doc_inspect', 'inspect_ui']) {
+    const found = findToolWithSuffix(cand, preferredPrefix);
+    if (found) return found;
   }
   return null;
 }
@@ -621,10 +656,10 @@ export async function refreshStudioPreview(
   }
 
   if (isMcpConnected && standaloneState.status !== 'drawing') {
-    const inspectTool = findToolWithSuffix('inspect_document');
+    const inspectTool = findInspectTool();
     if (inspectTool) {
       try {
-        const inspectRes = await callMcpTool(inspectTool, { outline: true });
+        const inspectRes = await callMcpTool(inspectTool, inspectTool.endsWith('inspect_document') ? { outline: true } : {});
         const summary = extractDocSummary(parseJsonSafe(extractTextFromMcpResult(inspectRes)));
         if (summary) {
           standaloneState.docName = summary.docName;
@@ -640,16 +675,17 @@ export async function refreshStudioPreview(
       }
     }
 
-    const screenshotTool = findToolWithSuffix('screenshot') || findToolWithSuffix('take_screenshot');
-    if (screenshotTool) {
+    const previewTarget = findVisualPreviewTool();
+    if (previewTarget) {
       try {
-        const shotRes = await callMcpTool(screenshotTool, { scale: 0.5, maxSize: 900 });
+        const shotArgs = previewTarget.kind === 'screenshot' ? { scale: 0.5, maxSize: 900 } : {};
+        const shotRes = await callMcpTool(previewTarget.tool, shotArgs);
         const imgUrl = extractImageDataUrlFromMcpResult(shotRes);
         if (imgUrl) {
           updateStandaloneImage(imgUrl);
         }
       } catch {
-        // Ignore screenshot capture failures on manual sync
+        // Ignore preview capture failures on manual sync
       }
     }
   }
@@ -687,17 +723,23 @@ async function executeMcpToolWithLiveDrawInner(
   const dotIdx = toolName.lastIndexOf('.');
   const prefix = dotIdx > 0 ? toolName.slice(0, dotIdx + 1) : '';
   const baseName = dotIdx > 0 ? toolName.slice(dotIdx + 1) : toolName;
-  const runCmdTool = cachedMcpToolNames.has(`${prefix}run_command`) ? `${prefix}run_command` : null;
-  const screenshotTool = cachedMcpToolNames.has(`${prefix}screenshot`)
-    ? `${prefix}screenshot`
-    : findToolWithSuffix('screenshot', prefix);
-  const inspectTool = cachedMcpToolNames.has(`${prefix}inspect_document`) ? `${prefix}inspect_document` : null;
+  const runCmdTool = cachedMcpToolNames.has(`${prefix}run_command`)
+    ? `${prefix}run_command`
+    : cachedMcpToolNames.has(`${prefix}command_run`)
+      ? `${prefix}command_run`
+      : cachedMcpToolNames.has(`${prefix}execute`)
+        ? `${prefix}execute`
+        : null;
+  const previewTarget = findVisualPreviewTool(prefix);
+  const screenshotTool = previewTarget?.tool ?? null;
+  const shotBaseArgs = previewTarget?.kind === 'screenshot' ? { scale: 0.5, maxSize: 900 } : {};
+  const inspectTool = findInspectTool(prefix);
 
   standaloneState.lastToolName = toolName;
 
-  // Standalone Progressive Live Draw Engine for batch commands (when run_command is available)
+  // Standalone Progressive Live Draw Engine for ArtCraft batch/command_batch tools
   if (
-    baseName === 'batch' &&
+    (baseName === 'batch' || baseName === 'command_batch') &&
     runCmdTool &&
     settings.enabled &&
     Array.isArray(args?.commands) &&
@@ -794,8 +836,7 @@ async function executeMcpToolWithLiveDrawInner(
           try {
             const shotRes = await callMcpTool(screenshotTool, {
               ...(docRef !== undefined ? { document: docRef } : {}),
-              scale: 0.5,
-              maxSize: 900,
+              ...shotBaseArgs,
             });
             const imgUrl = extractImageDataUrlFromMcpResult(shotRes);
             if (imgUrl) updateStandaloneImage(imgUrl);
@@ -809,8 +850,7 @@ async function executeMcpToolWithLiveDrawInner(
         try {
           const finalShot = await callMcpTool(screenshotTool, {
             ...(docRef !== undefined ? { document: docRef } : {}),
-            scale: 0.5,
-            maxSize: 900,
+            ...shotBaseArgs,
           });
           const imgUrl = extractImageDataUrlFromMcpResult(finalShot);
           if (imgUrl) updateStandaloneImage(imgUrl);
@@ -821,7 +861,10 @@ async function executeMcpToolWithLiveDrawInner(
 
       if (inspectTool) {
         try {
-          const inspectRes = await callMcpTool(inspectTool, { outline: true });
+          const inspectRes = await callMcpTool(
+            inspectTool,
+            inspectTool.endsWith('inspect_document') ? { outline: true } : {},
+          );
           const summary = extractDocSummary(parseJsonSafe(extractTextFromMcpResult(inspectRes)));
           if (summary) {
             standaloneState.docName = summary.docName;
@@ -870,15 +913,35 @@ async function executeMcpToolWithLiveDrawInner(
       return res;
     }
 
-    // 2) If it mutated a visual document and Auto Preview is on, capture canvas screenshot
+    // 2) If it mutated a visual ArtCraft document and Auto Preview is on, capture canvas preview
     const isVisualMutation =
-      ['create_node', 'set_properties', 'run_command', 'undo', 'redo', 'batch', 'open_file'].includes(baseName) &&
-      !res?.isError;
+      [
+        'create_node',
+        'set_properties',
+        'run_command',
+        'command_run',
+        'command_batch',
+        'execute',
+        'type_text',
+        'insert_table',
+        'set_develop',
+        'apply_preset',
+        'crop',
+        'undo',
+        'redo',
+        'batch',
+        'open_file',
+        'new_document',
+        'open_document',
+      ].includes(baseName) && !res?.isError;
 
     if (isVisualMutation && settings.autoPreview) {
       if (inspectTool) {
         try {
-          const inspectRes = await callMcpTool(inspectTool, { outline: true });
+          const inspectRes = await callMcpTool(
+            inspectTool,
+            inspectTool.endsWith('inspect_document') ? { outline: true } : {},
+          );
           const summary = extractDocSummary(parseJsonSafe(extractTextFromMcpResult(inspectRes)));
           if (summary) {
             standaloneState.docName = summary.docName;
@@ -898,8 +961,7 @@ async function executeMcpToolWithLiveDrawInner(
         try {
           const shotRes = await callMcpTool(screenshotTool, {
             ...(args?.document !== undefined ? { document: args.document } : {}),
-            scale: 0.5,
-            maxSize: 900,
+            ...shotBaseArgs,
           });
           const imgUrl = extractImageDataUrlFromMcpResult(shotRes);
           if (imgUrl) updateStandaloneImage(imgUrl);

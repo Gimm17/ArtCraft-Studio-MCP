@@ -117,7 +117,7 @@ const PRESETS_STORAGE_KEY = 'artcraft.workspacePresets.v1';
 
 export const BUILTIN_WORKSPACE_PRESETS: WorkspacePreset[] = [
   { id: 'all', name: 'All', builtin: true, matcher: 'all' },
-  { id: 'design', name: 'Design', builtin: true, matcher: 'design' },
+  { id: 'design', name: 'ArtCraft', builtin: true, matcher: 'design' },
   { id: 'web', name: 'Web QA', builtin: true, matcher: 'web' },
   { id: 'dev', name: 'Dev', builtin: true, matcher: 'dev' },
 ];
@@ -125,7 +125,11 @@ export const BUILTIN_WORKSPACE_PRESETS: WorkspacePreset[] = [
 export function matchBuiltinPresetTools(matcher: WorkspacePreset['matcher'], toolNames: string[]): string[] {
   if (!matcher || matcher === 'all') return [...toolNames];
   if (matcher === 'design') {
-    const matched = toolNames.filter(n => /figcraft|design|batch|screenshot|canvas|node|create_|set_properties|inspect_document/i.test(n));
+    const matched = toolNames.filter(n =>
+      /(figcraft|designcraft|deckcraft|wordcraft|lightcraft|gridcraft|anicraft|cadcraft|effectcraft|filmcraft|mailcraft|materialcraft|pdfcraft|photocraft|solidcraft|soundcraft|texturecraft|vectorcraft|craft_anything|rea|design|batch|command_batch|screenshot|render_preview|render_page|render_photo|canvas|node|create_|set_properties|inspect_document|doc_inspect)/i.test(
+        n,
+      ),
+    );
     return matched.length > 0 ? matched : [...toolNames];
   }
   if (matcher === 'web') {

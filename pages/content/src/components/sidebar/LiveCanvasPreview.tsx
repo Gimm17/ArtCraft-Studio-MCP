@@ -179,9 +179,11 @@ const LiveCanvasPreview: React.FC = () => {
   const statusText = isDrawing
     ? `Drawing ${preview?.step || 0}/${preview?.total || 0}${preview?.currentLayer ? ` · ${preview.currentLayer}` : ''}`
     : isBridge
-      ? `FigCraft · ${preview?.docName || 'Live Canvas'}`
+      ? `Studio Bridge · ${preview?.docName || 'Live Canvas'}`
       : isOnline
-        ? 'ArtCraft Live Studio'
+        ? preview?.docName && preview.docName !== 'Live Canvas'
+          ? `Studio · ${preview.docName}`
+          : 'ArtCraft Live Studio'
         : 'Studio Standby';
 
   const progressPct = isDrawing && preview?.total ? Math.min(100, Math.round((preview.step / preview.total) * 100)) : 0;

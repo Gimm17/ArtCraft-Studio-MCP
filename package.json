@@ -1,6 +1,6 @@
 {
   "name": "artcraft-studio-mcp-extension",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "description": "ArtCraft Studio — MCP Bridge Chrome Extension (Warm Compact Studio Edition)",
   "license": "MIT",
   "private": true,

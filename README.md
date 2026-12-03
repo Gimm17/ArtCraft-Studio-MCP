@@ -2,12 +2,12 @@
   <img src="chrome-extension/public/icon-128.png" alt="ArtCraft Studio Logo" width="88" height="88" />
   <h1>ArtCraft Studio — MCP Bridge</h1>
   <p>
-    <strong>Warm Compact Studio Edition (v2.9.0)</strong><br />
-    Bring local Model Context Protocol (MCP) tools, <strong>1-Click Split View</strong>, <strong>Standalone Live Draw</strong>, <strong>Safety Guard</strong>, <strong>Workspace Presets</strong>, and a <strong>Live Activity Console</strong> directly into Gemini Web, ChatGPT, Claude, Perplexity, Grok, and 10+ AI chats.
+    <strong>Warm Compact Studio Edition (v2.9.1)</strong><br />
+    Bring local Model Context Protocol (MCP) tools — including all <strong>19 ArtCraft Suite apps</strong> — plus <strong>1-Click Split View</strong>, <strong>Standalone Live Draw</strong>, <strong>Safety Guard</strong>, <strong>Workspace Presets</strong>, and a <strong>Live Activity Console</strong> directly into Gemini Web, ChatGPT, Claude, Perplexity, Grok, and 10+ AI chats.
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-2.9.0-FF8C52?style=for-the-badge" alt="Version 2.9.0" />
+    <img src="https://img.shields.io/badge/Version-2.9.1-FF8C52?style=for-the-badge" alt="Version 2.9.1" />
     <img src="https://img.shields.io/badge/Manifest-V3-359FA0?style=for-the-badge" alt="Manifest V3" />
     <img src="https://img.shields.io/badge/UI-Warm%20Compact%20Studio-F2DEAA?style=for-the-badge&labelColor=172B2D" alt="Warm Compact Studio" />
     <img src="https://img.shields.io/badge/License-MIT-287C7D?style=for-the-badge" alt="MIT License" />
@@ -57,16 +57,16 @@
 
 ## ✨ Why This Fork?
 
-| Capability | Upstream `MCP-SuperAssistant` | `ArtCraft Studio — MCP Bridge` (`v2.9.0`) |
+| Capability | Upstream `MCP-SuperAssistant` | `ArtCraft Studio — MCP Bridge` (`v2.9.1`) |
 | :--- | :--- | :--- |
 | **Visual System** | Default Tailwind light/dark slate UI | Custom **Warm Compact Studio** (`#FFF0C5` / `#FFF8E6` / `#FF8C52` / `#359FA0` / `#172B2D`) consistent across light &amp; dark AI host sites |
 | **Safety Guard** | All tools run blindly when `Auto Execute` is on | **Per-Tool `Auto` vs `Ask` Locks** — auto-runs read/inspect calls while pausing destructive calls (`delete`, `shell`, `write_file`, or locked tools) for 1-click confirmation |
-| **Workspace Presets** | Manual checkbox toggling every session | **1-Click Toolset Profiles** (`All`, `Design`, `Web QA`, `Dev`, + custom saved presets) directly above the tool list |
+| **Workspace Presets** | Manual checkbox toggling every session | **1-Click Toolset Profiles** (`All`, `ArtCraft`, `Web QA`, `Dev`, + custom saved presets) covering all 19 ArtCraft Suite apps |
 | **Multi-Server Switcher** | Edit URL manually inside settings | **1-Click Bridge Dropdown** (`Local :3006`, Staging, Custom SSE/WS/HTTP profiles) inside the top status card |
 | **Live Activity Console** | Console logs hidden in DevTools | **Deep Ink `#172B2D` Activity Tab** with live latency (`ms`), payload byte size, JSON args/response inspector, `Copy JSON`, &amp; 1-click `Re-run` |
 | **Quick Prompt Chips** | Manual typing every time | **Editable 1-Click Prompt Chips** inside both the Sidebar and Gemini inline popover |
 | **Window Split View** | Not available | **Built-in `chrome.windows` Split Manager**: `42% Left` Studio, `50/50 Dual` Tab Split, &amp; `Restore` |
-| **Live Draw &amp; Visual Preview** | Text-only tool results | **Progressive Batch Engine** (`0ms` / `50ms` / `110ms` + `Auto Zoom Fit`) &amp; **Universal Visual Capture** for FigCraft, Playwright, or image MCP outputs |
+| **Live Draw &amp; Visual Preview** | Text-only tool results | **Progressive `batch`/`command_batch` Engine** (`0ms` / `50ms` / `110ms` + `Auto Zoom Fit`) &amp; **Universal Visual Capture** (`screenshot`, `render_preview`, `render_page`, `render_photo`) for all ArtCraft &amp; Playwright MCPs |
 | **Gemini Web 2026 Fixes** | Standard submission | Quill-safe `execCommand` insertion, Periodic Table misclick prevention, residual `&lt;function_result&gt;` cleanup, &amp; **6-Turn Auto-Pilot Loop Guard** |
 | **Auto-Release `.zip`** | Build from source required | **GitHub Actions CI** automatically attaches ready-to-load `ArtCraft-Studio-MCP-v*.zip` builds to [**Releases**](../../releases) |
 
@@ -146,7 +146,7 @@ npx -y @srbhptl39/mcp-superassistant-proxy@latest --config ./mcp-config.json --o
 - Even with **`Auto Execute`** active, protected/destructive calls pause cleanly and show a **Safety Guard** confirmation banner before executing when you click **Run**.
 
 ### 2. Workspace Presets &amp; Multi-Server Switcher
-- **Presets (`All`, `Design`, `Web QA`, `Dev` + Custom):** Narrow active tools with 1 click to save context tokens and keep AI tool selection focused. Click **`+ Save`** to snapshot your current enabled tools into a reusable preset.
+- **Presets (`All`, `ArtCraft`, `Web QA`, `Dev` + Custom):** Narrow active tools with 1 click to save context tokens and keep AI tool selection focused — the **`ArtCraft`** preset automatically detects all **19 ArtCraft Suite apps** (`FigCraft`, `DesignCraft`, `DeckCraft`, `WordCraft`, `LightCraft`, `GridCraft`, `Craft Anything`, `AniCraft`, `CADCraft`, `EffectCraft`, `FilmCraft`, `MailCraft`, `MaterialCraft`, `PdfCraft`, `PhotoCraft`, `SolidCraft`, `SoundCraft`, `TextureCraft`, `VectorCraft`). Click **`+ Save`** to snapshot any custom subset.
 - **Multi-Server Switcher:** Switch between `Local Bridge :3006` and custom SSE / WebSocket / Streamable HTTP endpoints in 1 click directly from the top `ServerStatus` card.
 
 ### 3. Live Activity Telemetry Console (`Activity` Tab)
