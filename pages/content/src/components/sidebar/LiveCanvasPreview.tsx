@@ -25,6 +25,7 @@ interface PreviewState {
   pageName?: string;
   layerCount?: number;
   emptyCanvas?: boolean;
+  projectOpen?: boolean;
   dataUrl: string | null;
   settings?: LiveDrawSettings;
   splitActive?: boolean;
@@ -174,17 +175,22 @@ const LiveCanvasPreview: React.FC = () => {
   const isDrawing = preview?.status === 'drawing';
   const isOnline = Boolean(preview?.online);
   const isBridge = preview?.mode === 'bridge';
+  const isNoProjectOpen = preview?.projectOpen === false || preview?.docName === 'No project open';
   const showViewport = Boolean(preview?.dataUrl || preview?.hasVisualTools || isBridge);
 
   const statusText = isDrawing
     ? `Drawing ${preview?.step || 0}/${preview?.total || 0}${preview?.currentLayer ? ` · ${preview.currentLayer}` : ''}`
-    : isBridge
-      ? `Studio Bridge · ${preview?.docName || 'Live Canvas'}`
-      : isOnline
-        ? preview?.docName && preview.docName !== 'Live Canvas'
-          ? `Studio · ${preview.docName}`
-          : 'ArtCraft Live Studio'
-        : 'Studio Standby';
+    : isNoProjectOpen
+      ? isBridge
+        ? 'Studio Bridge · No project open'
+        : 'Studio · No project open'
+      : isBridge
+        ? `Studio Bridge · ${preview?.docName || 'Live Canvas'}`
+        : isOnline
+          ? preview?.docName && preview.docName !== 'Live Canvas'
+            ? `Studio · ${preview.docName}`
+            : 'ArtCraft Live Studio'
+          : 'Studio Standby';
 
   const progressPct = isDrawing && preview?.total ? Math.min(100, Math.round((preview.step / preview.total) * 100)) : 0;
 
@@ -364,7 +370,7 @@ const LiveCanvasPreview: React.FC = () => {
       {/* Universal Live Canvas / Visual MCP Preview Viewport */}
       {!collapsed && showViewport && (
         <div className="p-2 bg-[#172B2D] flex items-center justify-center min-h-[70px]">
-          {preview?.dataUrl ? (
+          {preview?.dataUrl && !isNoProjectOpen ? (
             <img
               src={preview.dataUrl}
               alt="ArtCraft Live Canvas Preview"
@@ -377,9 +383,11 @@ const LiveCanvasPreview: React.FC = () => {
             />
           ) : (
             <span className="text-[11px] text-[#8AD6D1] text-center py-2.5">
-              {preview?.emptyCanvas && isBridge
-                ? `Canvas kosong (${preview?.docName || 'Untitled'} · ${preview?.pageName || 'Page 1'}) — siap digambar.`
-                : 'Live Preview siap — jalankan tool visual/batch untuk melihat hasil real-time.'}
+              {isNoProjectOpen
+                ? 'No project open — buka aplikasi/dokumen untuk menampilkan live preview.'
+                : preview?.emptyCanvas && isBridge
+                  ? `Canvas kosong (${preview?.docName || 'Untitled'} · ${preview?.pageName || 'Page 1'}) — siap digambar.`
+                  : 'Live Preview siap — jalankan tool visual/batch untuk melihat hasil real-time.'}
             </span>
           )}
         </div>

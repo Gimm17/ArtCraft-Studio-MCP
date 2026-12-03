@@ -32,6 +32,7 @@ export interface StudioPreviewState {
   pageName?: string;
   layerCount?: number;
   emptyCanvas?: boolean;
+  projectOpen?: boolean;
   dataUrl: string | null;
   settings: LiveDrawSettings;
   splitActive: boolean;
@@ -135,8 +136,9 @@ const standaloneState = {
   delayMs: DEFAULT_LIVE_DRAW_SETTINGS.delayMs,
   previewVersion: 0,
   hasPreview: false,
-  docName: 'Live Canvas',
-  pageName: 'Page 1',
+  projectOpen: false,
+  docName: 'No project open',
+  pageName: '',
   layerCount: 0,
   emptyCanvas: true,
   dataUrl: null as string | null,
@@ -265,22 +267,24 @@ function extractImageDataUrlFromMcpResult(res: any): string | null {
 
 function extractDocSummary(docObj: any): { docName: string; pageName: string; layerCount: number } | null {
   if (!docObj || typeof docObj !== 'object') return null;
-  const docName = typeof docObj.name === 'string' && docObj.name ? docObj.name : 'Untitled';
-  const pages = Array.isArray(docObj.pages) ? docObj.pages : [];
-  const activePage = pages.find((p: any) => p?.id === docObj.currentPage) || pages[0] || null;
+  if (Object.prototype.hasOwnProperty.call(docObj, 'document') && !docObj.document) return null;
+  const targetDoc = docObj.document && typeof docObj.document === 'object' ? docObj.document : docObj;
+  const docName = typeof targetDoc.name === 'string' && targetDoc.name ? targetDoc.name : typeof targetDoc.title === 'string' && targetDoc.title ? targetDoc.title : 'Untitled';
+  const pages = Array.isArray(targetDoc.pages) ? targetDoc.pages : [];
+  const activePage = pages.find((p: any) => p?.id === targetDoc.currentPage) || pages[0] || null;
   const pageName = typeof activePage?.name === 'string' && activePage.name ? activePage.name : 'Page 1';
   const nodes = Array.isArray(activePage?.nodes)
     ? activePage.nodes
-    : Array.isArray(docObj.nodes)
-      ? docObj.nodes
-      : Array.isArray(docObj.children)
-        ? docObj.children
+    : Array.isArray(targetDoc.nodes)
+      ? targetDoc.nodes
+      : Array.isArray(targetDoc.children)
+        ? targetDoc.children
         : [];
   const rawLayerCount =
     typeof activePage?.nodeCount === 'number'
       ? activePage.nodeCount
-      : typeof docObj.nodeCount === 'number'
-        ? docObj.nodeCount
+      : typeof targetDoc.nodeCount === 'number'
+        ? targetDoc.nodeCount
         : nodes.length;
   return { docName, pageName, layerCount: Number(rawLayerCount) || 0 };
 }
@@ -289,6 +293,7 @@ function updateStandaloneImage(dataUrl: string | null): void {
   if (dataUrl) {
     standaloneState.dataUrl = dataUrl;
     standaloneState.hasPreview = true;
+    standaloneState.projectOpen = true;
     standaloneState.emptyCanvas = false;
     standaloneState.previewVersion += 1;
   } else {
@@ -588,6 +593,10 @@ export async function getStudioPreviewState(
       pageName: bridgeData.pageName,
       layerCount: bridgeData.layerCount,
       emptyCanvas: Boolean(bridgeData.emptyCanvas),
+      projectOpen:
+        typeof bridgeData.projectOpen === 'boolean'
+          ? bridgeData.projectOpen
+          : Boolean(bridgeData.hasPreview || (bridgeData.docName && bridgeData.docName !== 'No project open')),
       dataUrl: bridgeData.dataUrl || null,
       settings: bridgeData.settings ? { ...settings, ...bridgeData.settings } : settings,
       splitActive,
@@ -612,6 +621,7 @@ export async function getStudioPreviewState(
     pageName: standaloneState.pageName,
     layerCount: standaloneState.layerCount,
     emptyCanvas: standaloneState.emptyCanvas,
+    projectOpen: standaloneState.projectOpen,
     dataUrl: standaloneState.dataUrl,
     settings,
     splitActive,
@@ -647,6 +657,10 @@ export async function refreshStudioPreview(
       pageName: bridgeData.pageName,
       layerCount: bridgeData.layerCount,
       emptyCanvas: Boolean(bridgeData.emptyCanvas),
+      projectOpen:
+        typeof bridgeData.projectOpen === 'boolean'
+          ? bridgeData.projectOpen
+          : Boolean(bridgeData.hasPreview || (bridgeData.docName && bridgeData.docName !== 'No project open')),
       dataUrl: bridgeData.dataUrl || null,
       settings: bridgeData.settings ? { ...settings, ...bridgeData.settings } : settings,
       splitActive,
@@ -660,8 +674,17 @@ export async function refreshStudioPreview(
     if (inspectTool) {
       try {
         const inspectRes = await callMcpTool(inspectTool, inspectTool.endsWith('inspect_document') ? { outline: true } : {});
+        if (inspectRes?.error || inspectRes?.result?.isError) {
+          standaloneState.projectOpen = false;
+          standaloneState.docName = 'No project open';
+          standaloneState.pageName = '';
+          standaloneState.layerCount = 0;
+          updateStandaloneImage(null);
+          return getStudioPreviewState(isMcpConnected, windowId);
+        }
         const summary = extractDocSummary(parseJsonSafe(extractTextFromMcpResult(inspectRes)));
         if (summary) {
+          standaloneState.projectOpen = true;
           standaloneState.docName = summary.docName;
           standaloneState.pageName = summary.pageName;
           standaloneState.layerCount = summary.layerCount;
@@ -669,9 +692,21 @@ export async function refreshStudioPreview(
             updateStandaloneImage(null);
             return getStudioPreviewState(isMcpConnected, windowId);
           }
+        } else {
+          standaloneState.projectOpen = false;
+          standaloneState.docName = 'No project open';
+          standaloneState.pageName = '';
+          standaloneState.layerCount = 0;
+          updateStandaloneImage(null);
+          return getStudioPreviewState(isMcpConnected, windowId);
         }
       } catch {
-        // Ignore non-fatal inspect errors
+        standaloneState.projectOpen = false;
+        standaloneState.docName = 'No project open';
+        standaloneState.pageName = '';
+        standaloneState.layerCount = 0;
+        updateStandaloneImage(null);
+        return getStudioPreviewState(isMcpConnected, windowId);
       }
     }
 
