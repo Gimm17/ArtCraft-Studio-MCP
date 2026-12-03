@@ -662,7 +662,7 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
 
   const tabClass = (active: boolean) =>
     cn(
-      'py-1.5 px-2.5 text-xs border-b-2 transition-colors duration-150 rounded-t-md whitespace-nowrap',
+      'py-1.5 px-2 text-[11.5px] border-b-2 transition-colors duration-150 rounded-t-md whitespace-nowrap',
       active
         ? 'border-[#359FA0] text-[#172B2D] font-bold bg-[#FFF8E6]/70'
         : 'border-transparent font-medium text-[#546D6E] hover:text-[#172B2D] hover:bg-[#FFF8E6]/40',
@@ -922,14 +922,14 @@ const Sidebar: React.FC<SidebarProps> = ({ initialPreferences }) => {
             </div>
 
             {/* Warm Rail Tab Bar for Tools/Instructions/Settings */}
-            <div className="bg-[#F5E2B2] border-y border-[#D6BE85] px-2.5 pt-1 flex-shrink-0">
-              <div className="flex gap-1">
+            <div className="bg-[#F5E2B2] border-y border-[#D6BE85] px-1.5 pt-1 flex-shrink-0">
+              <div className="flex items-center gap-0.5">
                 <button className={tabClass(activeTab === 'availableTools')} onClick={() => setActiveTab('availableTools')}>
                   Tools
                   {totalToolsCount > 0 && (
                     <span
                       title={`${enabledToolsCount} of ${totalToolsCount} tools enabled`}
-                      className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#E2F4F2] text-[#287C7D] border border-[#B6DFDC] tabular-nums">
+                      className="ml-1 text-[9.5px] font-bold px-1 py-0.5 rounded-full bg-[#E2F4F2] text-[#287C7D] border border-[#B6DFDC] tabular-nums">
                       {enabledToolsCount}/{totalToolsCount}
                     </span>
                   )}

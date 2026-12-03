@@ -183,84 +183,30 @@ export const applyLightMode = (shadowRoot: ShadowRoot): void => {
 function generateDarkThemeVariables(): string {
   return `
     :host {
-      --bg-primary: #0f172a;
-      --bg-secondary: #1e293b;
-      --bg-tertiary: #293548;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-tertiary: #cbd5e1;
-      --border-primary: #334155;
-      --border-secondary: #475569;
-      --hover-bg: #334155;
-      --hover-bg-light: #3f4f6e;
-      --shadow-color: rgba(0, 0, 0, 0.3);
-    }
-    
-    /* Force common dark mode styles */
-    :host(.dark) .bg-white, :host(.dark) [class*="bg-white"] {
-      background-color: var(--bg-primary) !important;
-    }
-    
-    :host(.dark) .bg-slate-50, :host(.dark) [class*="bg-slate-50"] {
-      background-color: var(--bg-primary) !important;
-    }
-    
-    :host(.dark) .bg-slate-100, :host(.dark) [class*="bg-slate-100"] {
-      background-color: var(--bg-primary) !important;
-    }
-    
-    :host(.dark) .bg-slate-900, :host(.dark) [class*="bg-slate-900"] {
-      background-color: var(--bg-primary) !important;
-    }
-    
-    :host(.dark) .bg-slate-800, :host(.dark) [class*="bg-slate-800"] {
-      background-color: var(--bg-secondary) !important;
-    }
-    
-    :host(.dark) .text-slate-900, :host(.dark) [class*="text-slate-900"] {
-      color: var(--text-primary) !important;
-    }
-    
-    :host(.dark) .text-slate-700, :host(.dark) [class*="text-slate-700"],
-    :host(.dark) .text-slate-600, :host(.dark) [class*="text-slate-600"] {
-      color: var(--text-tertiary) !important;
-    }
-    
-    :host(.dark) .text-slate-500, :host(.dark) [class*="text-slate-500"],
-    :host(.dark) .text-slate-400, :host(.dark) [class*="text-slate-400"] {
-      color: var(--text-secondary) !important;
+      color-scheme: light;
+      --bg-primary: #FFF0C5;
+      --bg-secondary: #FFF8E6;
+      --bg-tertiary: #F2DEAA;
+      --text-primary: #172B2D;
+      --text-secondary: #546D6E;
+      --text-tertiary: #637877;
+      --border-primary: #D6BE85;
+      --border-secondary: #DFCA96;
+      --hover-bg: #EED79B;
+      --hover-bg-light: #FFFDF5;
+      --shadow-color: rgba(23, 43, 45, 0.12);
     }
 
-    :host(.dark) .text-slate-300, :host(.dark) [class*="text-slate-300"],
-    :host(.dark) .text-slate-200, :host(.dark) [class*="text-slate-200"],
-    :host(.dark) .text-slate-100, :host(.dark) [class*="text-slate-100"] {
-      color: var(--text-primary) !important;
+    :host(.dark) :where(textarea, input[type="text"]) {
+      background-color: #FFF8E6;
+      color: #172B2D;
+      border-color: #DFCA96;
     }
-    
-    :host(.dark) .border-slate-200, :host(.dark) [class*="border-slate-200"] {
-      border-color: var(--border-primary) !important;
+
+    :host(.dark) :where(.input-area) {
+      background-color: #FFF8E6;
+      border-color: #DFCA96;
     }
-    
-    :host(.dark) .border-slate-300, :host(.dark) [class*="border-slate-300"] {
-      border-color: var(--border-secondary) !important;
-    }
-    
-    :host(.dark) .hover\\:bg-slate-100:hover, :host(.dark) .hover\\:bg-slate-200:hover {
-      background-color: var(--hover-bg) !important;
-    }
-    
-    /* Fix input area styles in dark mode */
-    :host(.dark) textarea, :host(.dark) input[type="text"] {
-      background-color: var(--bg-secondary) !important;
-      color: var(--text-primary) !important;
-      border-color: var(--border-primary) !important;
-    }
-    
-    :host(.dark) .input-area {
-      background-color: var(--bg-secondary) !important;
-      border-color: var(--border-primary) !important;
-    }
-    
   `;
 }
 
@@ -271,76 +217,28 @@ function generateDarkThemeVariables(): string {
 function generateLightThemeVariables(): string {
   return `
     :host {
-      --bg-primary: #ffffff;
-      --bg-secondary: #f8fafc;
-      --bg-tertiary: #f1f5f9;
-      --text-primary: #0f172a;
-      --text-secondary: #334155;
-      --text-tertiary: #64748b;
-      --border-primary: #e2e8f0;
-      --border-secondary: #cbd5e1;
-      --hover-bg: #e2e8f0;
-      --shadow-color: rgba(0, 0, 0, 0.1);
-    }
-    
-    /* Force common light mode styles */
-    :host(.light) .bg-white, :host(.light) [class*="bg-white"] {
-      background-color: var(--bg-primary) !important;
+      color-scheme: light;
+      --bg-primary: #FFF0C5;
+      --bg-secondary: #FFF8E6;
+      --bg-tertiary: #F2DEAA;
+      --text-primary: #172B2D;
+      --text-secondary: #546D6E;
+      --text-tertiary: #637877;
+      --border-primary: #D6BE85;
+      --border-secondary: #DFCA96;
+      --hover-bg: #EED79B;
+      --shadow-color: rgba(23, 43, 45, 0.1);
     }
 
-    :host(.light) .bg-card, :host(.light) [class*="bg-card"] {
-      background-color: var(--bg-primary) !important;
-    }
-    
-    :host(.light) .bg-slate-50, :host(.light) [class*="bg-slate-50"] {
-      background-color: var(--bg-secondary) !important;
-    }
-    
-    :host(.light) .bg-slate-100, :host(.light) [class*="bg-slate-100"] {
-      background-color: var(--bg-tertiary) !important;
+    :host(.light) :where(textarea, input[type="text"]) {
+      background-color: #FFF8E6;
+      color: #172B2D;
+      border-color: #DFCA96;
     }
 
-    
-    :host(.light) .text-slate-900, :host(.light) [class*="text-slate-900"] {
-      color: var(--text-primary) !important;
-    }
-
-    :host(.light) .text-slate-800, :host(.light) [class*="text-slate-800"] {
-      color: var(--text-primary) !important;
-    }
-    
-    :host(.light) .text-slate-700, :host(.light) [class*="text-slate-700"],
-    :host(.light) .text-slate-600, :host(.light) [class*="text-slate-600"] {
-      color: var(--text-secondary) !important;
-    }
-    
-    :host(.light) .text-slate-500, :host(.light) [class*="text-slate-500"],
-    :host(.light) .text-slate-400, :host(.light) [class*="text-slate-400"] {
-      color: var(--text-tertiary) !important;
-    }
-    
-    :host(.light) .border-slate-200, :host(.light) [class*="border-slate-200"] {
-      border-color: var(--border-primary) !important;
-    }
-    
-    :host(.light) .border-slate-300, :host(.light) [class*="border-slate-300"] {
-      border-color: var(--border-secondary) !important;
-    }
-    
-    :host(.light) .hover\\:bg-slate-100:hover, :host(.light) .hover\\:bg-slate-200:hover {
-      background-color: var(--hover-bg) !important;
-    }
-    
-    /* Fix input area styles in light mode */
-    :host(.light) textarea, :host(.light) input[type="text"] {
-      background-color: var(--bg-primary) !important;
-      color: var(--text-primary) !important;
-      border-color: var(--border-secondary) !important;
-    }
-    
-    :host(.light) .input-area {
-      background-color: var(--bg-primary) !important;
-      border-color: var(--border-secondary) !important;
+    :host(.light) :where(.input-area) {
+      background-color: #FFF8E6;
+      border-color: #DFCA96;
     }
   `;
 }

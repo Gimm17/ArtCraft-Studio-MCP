@@ -63,26 +63,12 @@ export abstract class BaseSidebarManager {
       return false;
     }
 
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    // Remove existing theme classes first
+    // ArtCraft Warm Compact Studio uses a dedicated warm cream palette independent of host OS dark mode,
+    // so keep the shadow host on `.light` and warm studio CSS variables to prevent `.dark` overrides on inputs/dialogs.
     this.shadowHost.classList.remove('light', 'dark');
-
-    if (theme === 'dark' || (theme === 'system' && prefersDark)) {
-      this.shadowHost.classList.add('dark');
-
-      // Apply dark mode styles to the shadow root
-      applyDarkMode(this.shadowRoot);
-
-      logMessage(`[BaseSidebarManager] Applied dark theme (Selected: ${theme}, System Prefers Dark: ${prefersDark})`);
-    } else {
-      this.shadowHost.classList.add('light');
-
-      // Apply light mode styles to the shadow root
-      applyLightMode(this.shadowRoot);
-
-      logMessage(`[BaseSidebarManager] Applied light theme (Selected: ${theme}, System Prefers Dark: ${prefersDark})`);
-    }
+    this.shadowHost.classList.add('light');
+    applyLightMode(this.shadowRoot);
+    logMessage(`[BaseSidebarManager] Applied Warm Studio theme (requested: ${theme})`);
 
     // OPTIMIZATION: Theme changes are applied via CSS classes only
     // No need to re-render the entire React component tree for theme changes

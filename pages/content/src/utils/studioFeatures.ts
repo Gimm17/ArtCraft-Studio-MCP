@@ -125,11 +125,12 @@ export const BUILTIN_WORKSPACE_PRESETS: WorkspacePreset[] = [
 export function matchBuiltinPresetTools(matcher: WorkspacePreset['matcher'], toolNames: string[]): string[] {
   if (!matcher || matcher === 'all') return [...toolNames];
   if (matcher === 'design') {
-    const matched = toolNames.filter(n =>
-      /(figcraft|designcraft|deckcraft|wordcraft|lightcraft|gridcraft|anicraft|cadcraft|effectcraft|filmcraft|mailcraft|materialcraft|pdfcraft|photocraft|solidcraft|soundcraft|texturecraft|vectorcraft|craft_anything|rea|design|batch|command_batch|screenshot|render_preview|render_page|render_photo|canvas|node|create_|set_properties|inspect_document|doc_inspect)/i.test(
+    const matched = toolNames.filter(n => {
+      if (/^(browser|playwright|puppeteer)[._-]/i.test(n)) return false;
+      return /(figcraft|designcraft|deckcraft|wordcraft|lightcraft|gridcraft|anicraft|cadcraft|effectcraft|filmcraft|mailcraft|materialcraft|pdfcraft|photocraft|solidcraft|soundcraft|texturecraft|vectorcraft|craft_anything|^rea[._-]|render_preview|render_page|render_photo|doc_inspect|inspect_document|command_batch|batch|canvas|create_|set_properties|ui_inspect|ui_screenshot)/i.test(
         n,
-      ),
-    );
+      );
+    });
     return matched.length > 0 ? matched : [...toolNames];
   }
   if (matcher === 'web') {
