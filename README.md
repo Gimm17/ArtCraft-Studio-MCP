@@ -19,7 +19,8 @@
   <p>
     <a href="#-screenshots">Screenshots</a> •
     <a href="#-why-this-fork">Why This Fork</a> •
-    <a href="#-standalone-quick-start-no-exe-required">Standalone Setup</a> •
+    <a href="#-standalone-vs-paired-mode-with-artcraft-ai-hub">Standalone vs. Paired</a> •
+    <a href="#-standalone-quick-start-no-exe-required">Quick Start</a> •
     <a href="#-studio-capabilities">Studio Capabilities</a> •
     <a href="#-supported-ai-platforms">Supported Sites</a> •
     <a href="#-attribution--license">Attribution</a>
@@ -30,7 +31,7 @@
 
 > **Fork Notice:** This repository is a customized fork of [**srbhptl39/MCP-SuperAssistant**](https://github.com/srbhptl39/MCP-SuperAssistant) (MIT License). It preserves full universal MCP client compatibility while introducing a **Warm Compact Studio** design system, **Safety Guard**, **Workspace Presets**, **Multi-Server Profile Switcher**, **Live MCP Activity Console**, **Quick Prompt Chips**, **1-Click Chrome Split View**, a **Built-in Standalone Live Draw Engine**, and **Auto-Release CI**.
 >
-> You **do not** need the ArtCraft AI Hub desktop app (`.exe`) to use this extension — every feature runs standalone on **Windows, macOS, and Linux** using any standard Node.js MCP proxy.
+> You **do not** need any desktop `.exe` to use this extension — every core feature runs 100% standalone on **Windows, macOS, and Linux**. When you **pair it** with [**ArtCraft AI Hub**](https://github.com/Gimm17/ArtCraft-AI-Hub) on Windows, both tools lock together for 1-click ArtCraft Suite launching, `:3007` progressive Live Draw streaming, and desktop-plus-browser Split Studio orchestration.
 
 ---
 
@@ -70,6 +71,17 @@
 | **Live Draw &amp; Visual Preview** | Text-only tool results | **Progressive `batch`/`command_batch` Engine** (`0ms` / `50ms` / `110ms` + `Auto Zoom Fit`) &amp; **Universal Visual Capture** (`screenshot`, `render_preview`, `render_page`, `render_photo`) for all ArtCraft &amp; Playwright MCPs |
 | **Gemini Web 2026 Fixes** | Standard submission | Quill-safe `execCommand` insertion, Periodic Table misclick prevention, residual `&lt;function_result&gt;` cleanup, &amp; **6-Turn Auto-Pilot Loop Guard** |
 | **Auto-Release `.zip`** | Build from source required | **GitHub Actions CI** automatically attaches ready-to-load `ArtCraft-Studio-MCP-v*.zip` builds to [**Releases**](../../releases) |
+
+---
+
+## ⚡ Standalone vs. Paired Mode with ArtCraft AI Hub
+
+| Setup | Best For | Capabilities |
+| :--- | :--- | :--- |
+| **Standalone Mode** *(Extension Only)* | Cross-platform usage (**Windows / macOS / Linux**) with any MCP server (Filesystem, Playwright, GitHub, Figma, ArtCraft CLI, etc.) | Warm Compact Studio UI, **Safety Guard** (`Auto`/`Ask`), **Workspace Presets**, **Multi-Server Switcher**, **Live Activity Console**, **Quick Prompts**, **Skills Hub** (`+ Import .md` & `pnpm sync-skills`), **1-Click Chrome Split View**, and built-in **Standalone Live Draw** + visual capture. |
+| **Paired Mode** *(Extension + [**ArtCraft AI Hub**](https://github.com/Gimm17/ArtCraft-AI-Hub))* | Power-user **Windows** workflow across all **ArtCraft Suite** apps + AI CLIs | Everything in Standalone **plus**: 1-click `:3006` Web Bridge launcher & app profile switcher (`FigCraft`, `WordCraft`, `DeckCraft`, `DesignCraft`, `LightCraft`, `PhotoCraft`, `All Craft Suite`), real-time `:3007` progressive Live Draw + `Auto ZoomFit` + instant `No project open` sync, live port/PID/document telemetry, multi-client config sync (**Antigravity**, **Claude Code**, **Codex**, **Claude Desktop**), and `42% Chrome / 58% Desktop App` Split Studio windowing. |
+
+> Install the companion desktop control center from [**Gimm17/ArtCraft-AI-Hub/releases**](https://github.com/Gimm17/ArtCraft-AI-Hub/releases) (`Setup .exe`, `Portable .exe`, or `Portable .zip`) whenever you want the full paired experience.
 
 ---
 
