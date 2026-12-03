@@ -352,7 +352,7 @@ function findVisualPreviewTool(preferredPrefix = ''): { tool: string; kind: 'scr
     const found = findToolWithSuffix(cand, preferredPrefix);
     if (found) return { tool: found, kind: 'screenshot' };
   }
-  for (const cand of ['render_preview', 'render_page', 'render_photo', 'render_frame', 'render_scene']) {
+  for (const cand of ['render_preview', 'doc_render_preview', 'render_page', 'render_photo', 'render_frame', 'render_scene']) {
     const found = findToolWithSuffix(cand, preferredPrefix);
     if (found) return { tool: found, kind: 'render' };
   }

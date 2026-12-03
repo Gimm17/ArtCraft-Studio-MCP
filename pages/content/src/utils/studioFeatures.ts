@@ -127,7 +127,7 @@ export function matchBuiltinPresetTools(matcher: WorkspacePreset['matcher'], too
   if (matcher === 'design') {
     const matched = toolNames.filter(n => {
       if (/^(browser|playwright|puppeteer)[._-]/i.test(n)) return false;
-      return /(figcraft|designcraft|deckcraft|wordcraft|lightcraft|gridcraft|anicraft|cadcraft|effectcraft|filmcraft|mailcraft|materialcraft|pdfcraft|photocraft|solidcraft|soundcraft|texturecraft|vectorcraft|craft_anything|^rea[._-]|render_preview|render_page|render_photo|doc_inspect|inspect_document|command_batch|batch|canvas|create_|set_properties|ui_inspect|ui_screenshot)/i.test(
+      return /(figcraft|designcraft|deckcraft|wordcraft|lightcraft|gridcraft|anicraft|cadcraft|effectcraft|filmcraft|mailcraft|materialcraft|pdfcraft|photocraft|solidcraft|soundcraft|texturecraft|vectorcraft|craft_anything|^rea[._-]|render_preview|doc_render_preview|render_page|render_photo|doc_inspect|inspect_document|command_batch|batch|canvas|create_|set_properties|ui_inspect|ui_screenshot)/i.test(
         n,
       );
     });
