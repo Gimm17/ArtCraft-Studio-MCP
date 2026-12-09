@@ -59,9 +59,9 @@ export const initialUserPreferences: UserPreferences = {
   customInstructionsEnabled: false,
   promptMode: 'compact', // Default to the token-efficient compact generator
   autoDiscovery: true,   // Auto-run discovery meta-tools even when autoExecute is off
-  autoInsertDelay: 2,  // Default delay in seconds
-  autoExecuteDelay: 2,  // Default delay in seconds
-  autoSubmitDelay: 2,   // Default delay in seconds
+  autoInsertDelay: 0,  // Default delay in seconds
+  autoExecuteDelay: 0, // Default delay in seconds
+  autoSubmitDelay: 1,  // Default delay in seconds
 };
 
 const initialState: Omit<UIState, 'toggleSidebar' | 'toggleMinimize' | 'resizeSidebar' | 'setSidebarVisibility' | 'updatePreferences' | 'addNotification' | 'addRemoteNotification' | 'removeNotification' | 'dismissNotification' | 'clearNotifications' | 'openModal' | 'closeModal' | 'setGlobalLoading' | 'setTheme' | 'setMCPEnabled'> = {

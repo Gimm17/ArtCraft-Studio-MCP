@@ -5,17 +5,24 @@ import { AutomationService } from '@src/services/automation.service';
 import { cn } from '@src/lib/utils';
 import { logMessage } from '@src/utils/helpers';
 import { createLogger } from '@extension/shared/lib/logger';
-import { loadSafetyGuard, saveSafetyGuard } from '../../../utils/studioFeatures';
+import { loadSafetyGuard, saveSafetyGuard, loadAutoPilotConfig, saveAutoPilotConfig } from '../../../utils/studioFeatures';
 
 // Default delay values in seconds
 
 const logger = createLogger('Settings');
 
 const DEFAULT_DELAYS = {
-  autoInsertDelay: 2,
-  autoSubmitDelay: 2,
-  autoExecuteDelay: 2
+  autoInsertDelay: 0,
+  autoSubmitDelay: 1,
+  autoExecuteDelay: 0,
 } as const;
+
+const AUTOPILOT_PRESETS = [
+  { value: 10, label: '10' },
+  { value: 25, label: '25' },
+  { value: 50, label: '50' },
+  { value: 0, label: '∞' },
+] as const;
 
 const sectionLabelClass = 'text-[10px] font-bold uppercase tracking-wider text-[#287C7D]';
 const delayInputClass =
@@ -24,12 +31,32 @@ const delayInputClass =
 const Settings: React.FC = () => {
   const { preferences, updatePreferences } = useUserPreferences();
   const [safetyConfig, setSafetyConfig] = React.useState(() => loadSafetyGuard());
+  const [autoPilotConfig, setAutoPilotConfig] = React.useState(() => loadAutoPilotConfig());
 
   React.useEffect(() => {
-    const sync = () => setSafetyConfig(loadSafetyGuard());
+    const sync = () => {
+      setSafetyConfig(loadSafetyGuard());
+      setAutoPilotConfig(loadAutoPilotConfig());
+    };
     window.addEventListener('artcraft:studio-features-updated', sync);
     return () => window.removeEventListener('artcraft:studio-features-updated', sync);
   }, []);
+
+  const handleAutoPilotTurnsChange = (maxTurns: number) => {
+    const next = saveAutoPilotConfig({ maxTurns });
+    setAutoPilotConfig(next);
+  };
+
+  const handleApplyTurboDelays = () => {
+    const turbo = { autoInsertDelay: 0, autoSubmitDelay: 0, autoExecuteDelay: 0 };
+    updatePreferences(turbo);
+    try {
+      localStorage.setItem('mcpDelaySettings', JSON.stringify(turbo));
+    } catch (error) {
+      logger.error('[Settings] Error storing turbo delay settings:', error);
+    }
+    AutomationService.getInstance().updateAutomationStateOnWindow().catch(console.error);
+  };
 
   const handleSafetyEnabledToggle = (checked: boolean) => {
     const next = saveSafetyGuard({ ...safetyConfig, enabled: checked });
@@ -99,7 +126,16 @@ const Settings: React.FC = () => {
 
       {/* Automation delays */}
       <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] p-3 space-y-2.5">
-        <div className={sectionLabelClass}>Automation Delays (sec)</div>
+        <div className="flex items-center justify-between gap-2">
+          <div className={sectionLabelClass}>Automation Delays (sec)</div>
+          <button
+            type="button"
+            onClick={handleApplyTurboDelays}
+            title="Setel semua delay ke 0 detik agar respon MCP secepat mungkin"
+            className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#359FA0] hover:bg-[#287C7D] text-[#FFFDF5] transition-colors">
+            Turbo (0s)
+          </button>
+        </div>
 
         <div className="flex items-center justify-between py-0.5">
           <div>
@@ -154,6 +190,38 @@ const Settings: React.FC = () => {
             onChange={e => handleDelayChange('autoExecute', e.target.value)}
             className={delayInputClass}
           />
+        </div>
+      </div>
+
+      {/* Auto-Pilot Loop Guard */}
+      <div className="rounded-lg border border-[#D6BE85] bg-[#FFF8E6] p-3 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className={sectionLabelClass}>Auto-Pilot Loop Guard</div>
+          <span className="text-[10px] font-mono font-bold text-[#172B2D]">
+            {autoPilotConfig.maxTurns === 0 ? 'Unlimited (∞)' : `${autoPilotConfig.maxTurns} turns`}
+          </span>
+        </div>
+        <p className="text-[11px] text-[#546D6E]">
+          Maksimal auto-submit beruntun per prompt sebelum dijeda otomatis
+        </p>
+        <div className="grid grid-cols-4 gap-1.5 pt-0.5">
+          {AUTOPILOT_PRESETS.map(preset => {
+            const active = autoPilotConfig.maxTurns === preset.value;
+            return (
+              <button
+                key={preset.value}
+                type="button"
+                onClick={() => handleAutoPilotTurnsChange(preset.value)}
+                className={cn(
+                  'py-1 rounded text-[11px] font-bold font-mono border transition-colors',
+                  active
+                    ? 'bg-[#FF8C52] border-[#D95D22] text-[#FFFDF5]'
+                    : 'bg-[#FFFDF5] border-[#DFCA96] text-[#172B2D] hover:bg-[#FFF0C5]',
+                )}>
+                {preset.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 

@@ -331,3 +331,52 @@ export function deleteQuickPrompt(id: string): void {
   }
   emitStudioFeaturesUpdated();
 }
+
+/* ------------------------------------------------------------------ */
+/* 5. Auto-Pilot Guard Config (turn cap & unlimited toggle)           */
+/* ------------------------------------------------------------------ */
+export interface AutoPilotConfig {
+  /** Maximum consecutive auto-submits per user prompt (0 = Unlimited). */
+  maxTurns: number;
+}
+
+const AUTOPILOT_STORAGE_KEY = 'artcraft.autoPilot.v1';
+
+export const DEFAULT_AUTOPILOT_CONFIG: AutoPilotConfig = {
+  maxTurns: 25,
+};
+
+export function loadAutoPilotConfig(): AutoPilotConfig {
+  try {
+    const raw = localStorage.getItem(AUTOPILOT_STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_AUTOPILOT_CONFIG };
+    const parsed = JSON.parse(raw);
+    const val = parsed?.maxTurns;
+    if (typeof val === 'number' && Number.isInteger(val) && val >= 0 && val <= 999) {
+      return { maxTurns: val };
+    }
+    return { ...DEFAULT_AUTOPILOT_CONFIG };
+  } catch {
+    return { ...DEFAULT_AUTOPILOT_CONFIG };
+  }
+}
+
+export function saveAutoPilotConfig(next: Partial<AutoPilotConfig>): AutoPilotConfig {
+  const cur = loadAutoPilotConfig();
+  const candidate = next.maxTurns;
+  const maxTurns =
+    typeof candidate === 'number' && Number.isFinite(candidate)
+      ? Math.max(0, Math.min(999, Math.round(candidate)))
+      : cur.maxTurns;
+  const clean: AutoPilotConfig = { maxTurns };
+  try {
+    localStorage.setItem(AUTOPILOT_STORAGE_KEY, JSON.stringify(clean));
+  } catch {
+    // Ignore storage quota errors
+  }
+  emitStudioFeaturesUpdated();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('artcraft:autopilot-config-updated', { detail: clean }));
+  }
+  return clean;
+}

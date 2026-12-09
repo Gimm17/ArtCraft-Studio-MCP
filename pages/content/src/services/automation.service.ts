@@ -18,6 +18,7 @@ import { useUserPreferences } from '../hooks/useStores';
 import { useCurrentAdapter } from '../hooks/useAdapter';
 import { eventBus } from '../events/event-bus';
 import { createLogger } from '@extension/shared/lib/logger';
+import { loadAutoPilotConfig } from '../utils/studioFeatures';
 
 // Store references for accessing state outside React components
 
@@ -99,17 +100,18 @@ export class AutomationService {
   private eventListener: ((event: Event) => void) | null = null;
   private manualSendKeyListener: ((event: KeyboardEvent) => void) | null = null;
   private manualSendClickListener: ((event: MouseEvent) => void) | null = null;
-  private resetGuardListener: (() => void) | null = null;
+  private resetGuardListener: ((event: Event) => void) | null = null;
   private queryGuardListener: (() => void) | null = null;
+  private autoPilotConfigListener: ((event: Event) => void) | null = null;
   // Coalesced auto-submit: one message can produce N tool results (multi-call).
   // We submit ONCE after the whole batch settles instead of once per result.
   private pendingSubmitTimer: number | null = null;
   private submitDeferStart = 0;
 
-  // Auto-Pilot Loop Guard: cap consecutive auto-submits per user prompt
-  private readonly MAX_CONSECUTIVE_AUTO_SUBMITS = 6;
+  // Auto-Pilot Loop Guard: cap consecutive auto-submits per user prompt (0 = Unlimited)
   private consecutiveAutoSubmits = 0;
   private loopGuardPaused = false;
+  private hasPendingPausedSubmit = false;
   private insertedResultSignatures = new Set<string>();
 
   // Private constructor for singleton pattern
@@ -178,25 +180,55 @@ export class AutomationService {
     logger.debug('[AutomationService] Automation service cleaned up');
   }
 
+  private getMaxAutoSubmits(): number {
+    return loadAutoPilotConfig().maxTurns;
+  }
+
   private emitLoopGuardState(): void {
     if (typeof window === 'undefined') return;
+    const max = this.getMaxAutoSubmits();
     window.dispatchEvent(
       new CustomEvent('artcraft:loop-guard-updated', {
         detail: {
           count: this.consecutiveAutoSubmits,
-          max: this.MAX_CONSECUTIVE_AUTO_SUBMITS,
+          max,
+          unlimited: max === 0,
           paused: this.loopGuardPaused,
         },
       }),
     );
   }
 
-  public resetLoopGuard(): void {
+  public resetLoopGuard(autoResume = false): void {
     this.insertedResultSignatures.clear();
-    if (this.consecutiveAutoSubmits !== 0 || this.loopGuardPaused) {
-      this.consecutiveAutoSubmits = 0;
+    const shouldResume = autoResume && this.hasPendingPausedSubmit;
+    this.hasPendingPausedSubmit = false;
+    this.consecutiveAutoSubmits = 0;
+    this.loopGuardPaused = false;
+    this.emitLoopGuardState();
+    if (shouldResume) {
+      void this.resumePausedSubmit();
+    }
+  }
+
+  private async resumePausedSubmit(): Promise<void> {
+    try {
+      const running = !!document.querySelector('.function-block.exec-running');
+      const pending = ((window as any).__mcpExecPending || 0) > 0;
+      if (running || pending) {
+        logger.debug('[AutomationService] Skipping resume submit while tools are still executing');
+        return;
+      }
+      if (!storeRefs.getCurrentAdapterState) return;
+      const { plugin: activePlugin, submitForm, isReady } = await storeRefs.getCurrentAdapterState();
+      if (!isReady || !activePlugin || !submitForm) return;
+
+      this.consecutiveAutoSubmits += 1;
       this.loopGuardPaused = false;
       this.emitLoopGuardState();
+      await submitForm();
+    } catch (err) {
+      logger.error('[AutomationService] Error resuming paused auto-submit:', err);
     }
   }
 
@@ -207,7 +239,7 @@ export class AutomationService {
       if (!e.isTrusted || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.isContentEditable || target.tagName === 'TEXTAREA' || target.closest('.ql-editor'))) {
-        this.resetLoopGuard();
+        this.resetLoopGuard(false);
       }
     };
 
@@ -217,16 +249,25 @@ export class AutomationService {
       const btn = target?.closest?.('button') as HTMLButtonElement | null;
       if (!btn) return;
       const label = `${btn.getAttribute('aria-label') || ''} ${btn.className || ''}`;
-      if (/kirim|send|submit/i.test(label)) {
-        this.resetLoopGuard();
+      if (/kirim|send|submit/i.test(label) || btn.classList.contains('send-button') || !!btn.querySelector('mat-icon[fonticon="send"]')) {
+        this.resetLoopGuard(false);
       }
     };
 
-    this.resetGuardListener = () => {
-      this.resetLoopGuard();
+    this.resetGuardListener = (e: Event) => {
+      const resume = Boolean((e as CustomEvent<{ resume?: boolean }>)?.detail?.resume);
+      this.resetLoopGuard(resume);
     };
 
     this.queryGuardListener = () => {
+      this.emitLoopGuardState();
+    };
+
+    this.autoPilotConfigListener = () => {
+      const max = this.getMaxAutoSubmits();
+      if (this.loopGuardPaused && (max === 0 || this.consecutiveAutoSubmits < max)) {
+        this.loopGuardPaused = false;
+      }
       this.emitLoopGuardState();
     };
 
@@ -234,6 +275,7 @@ export class AutomationService {
     document.addEventListener('click', this.manualSendClickListener, true);
     window.addEventListener('artcraft:reset-loop-guard', this.resetGuardListener);
     window.addEventListener('artcraft:query-loop-guard', this.queryGuardListener);
+    window.addEventListener('artcraft:autopilot-config-updated', this.autoPilotConfigListener);
   }
 
   private teardownLoopGuardListeners(): void {
@@ -252,6 +294,10 @@ export class AutomationService {
     if (this.queryGuardListener) {
       window.removeEventListener('artcraft:query-loop-guard', this.queryGuardListener);
       this.queryGuardListener = null;
+    }
+    if (this.autoPilotConfigListener) {
+      window.removeEventListener('artcraft:autopilot-config-updated', this.autoPilotConfigListener);
+      this.autoPilotConfigListener = null;
     }
   }
 
@@ -536,12 +582,11 @@ export class AutomationService {
     if (this.pendingSubmitTimer !== null) {
       clearTimeout(this.pendingSubmitTimer);
       this.pendingSubmitTimer = null;
-    } else {
-      // First result of a new batch — start the hard-cap clock.
-      this.submitDeferStart = Date.now();
     }
+    // Refresh the cap clock on each newly completed tool result in a batch
+    this.submitDeferStart = Date.now();
 
-    const baseDelay = 1000 + (autoSubmitDelay || 0) * 1000;
+    const baseDelay = 450 + (autoSubmitDelay || 0) * 1000;
 
     const getLatestResponseScope = (): ParentNode => {
       const blocks = document.querySelectorAll('.function-block');
@@ -577,7 +622,9 @@ export class AutomationService {
       });
       const resultsPending = done < expected;
 
-      const deferredTooLong = Date.now() - this.submitDeferStart > 15000;
+      const elapsed = Date.now() - this.submitDeferStart;
+      const activelyExecuting = running || pending || streaming;
+      const deferredTooLong = activelyExecuting ? elapsed > 125000 : elapsed > 15000;
 
       if ((running || pending || streaming || resultsPending) && !deferredTooLong) {
         this.pendingSubmitTimer = window.setTimeout(check, 500);
@@ -617,19 +664,22 @@ export class AutomationService {
 
       logger.debug('[AutomationService] Using adapter for auto submit:', activePlugin.name);
 
-      // Loop Guard: stop after 6 consecutive auto-submits until user sends manually or resets
-      if (this.consecutiveAutoSubmits >= this.MAX_CONSECUTIVE_AUTO_SUBMITS) {
+      // Loop Guard: stop after configured consecutive auto-submits (0 = Unlimited)
+      const maxTurns = this.getMaxAutoSubmits();
+      if (maxTurns > 0 && this.consecutiveAutoSubmits >= maxTurns) {
         this.loopGuardPaused = true;
+        this.hasPendingPausedSubmit = true;
         this.emitLoopGuardState();
-        logger.warn(`[AutomationService] Loop Guard paused after ${this.MAX_CONSECUTIVE_AUTO_SUBMITS} consecutive auto-submits`);
+        logger.warn(`[AutomationService] Loop Guard paused after ${maxTurns} consecutive auto-submits`);
         return false;
       }
 
       // Add a small delay to ensure any prior insertion/attachment has settled in the UI
-      await new Promise(resolve => setTimeout(resolve, 800));
+      await new Promise(resolve => setTimeout(resolve, 350));
 
       this.consecutiveAutoSubmits += 1;
       this.loopGuardPaused = false;
+      this.hasPendingPausedSubmit = false;
       this.emitLoopGuardState();
 
       try {

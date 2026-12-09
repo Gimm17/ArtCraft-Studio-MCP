@@ -410,7 +410,7 @@ class McpClient {
         'background',
         'mcp:call-tool',
         { toolName, args, adapterName }, // Pass adapter name to background
-        { timeout: 30_000 }
+        { timeout: 120_000 }
       );
 
       logMessage(`[McpClient] Tool call successful: ${toolName}`);

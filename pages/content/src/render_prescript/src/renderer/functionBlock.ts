@@ -79,7 +79,7 @@ const waitForSettled = (blockEl: HTMLElement): Promise<void> =>
       if (
         blockEl.classList.contains('exec-success') ||
         blockEl.classList.contains('exec-error') ||
-        Date.now() - start > 35000 // mcp-client tool timeout is 30s; resolve anyway past that
+        Date.now() - start > 125000 // mcp-client tool timeout is 120s; resolve anyway past that
       ) {
         clearInterval(poll);
         resolve();
@@ -1195,7 +1195,7 @@ const AutoExecutionUtils = {
             }
           }
         },
-        autoExecuteDelay + 500, // Add base delay to the configured delay
+        autoExecuteDelay + 200, // Add base delay to the configured delay
       );
     };
 

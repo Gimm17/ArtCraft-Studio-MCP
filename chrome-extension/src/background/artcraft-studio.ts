@@ -779,7 +779,8 @@ async function executeMcpToolWithLiveDrawInner(
     settings.enabled &&
     Array.isArray(args?.commands) &&
     args.commands.length > 0 &&
-    (settings.delayMs > 0 || settings.autoPreview)
+    args.commands.length <= 25 &&
+    settings.delayMs > 0
   ) {
     const commands = args.commands as Array<{ command: string; as?: string; params?: Record<string, any> }>;
     const onError = args.onError === 'continue' ? 'continue' : 'abort';
@@ -799,6 +800,8 @@ async function executeMcpToolWithLiveDrawInner(
     standaloneState.currentLayer = '';
     standaloneState.delayMs = settings.delayMs;
     standaloneState.emptyCanvas = false;
+
+    const effectiveDelayMs = Math.min(settings.delayMs, Math.max(10, Math.floor(2500 / commands.length)));
 
     try {
       for (let i = 0; i < commands.length; i++) {
@@ -862,11 +865,11 @@ async function executeMcpToolWithLiveDrawInner(
           }
         }
 
-        if (settings.delayMs > 0 && i < commands.length - 1) {
-          await sleep(settings.delayMs);
+        if (effectiveDelayMs > 0 && i < commands.length - 1) {
+          await sleep(effectiveDelayMs);
         }
 
-        if (settings.autoPreview && screenshotTool && Date.now() - lastPreviewAt >= 1200) {
+        if (settings.autoPreview && screenshotTool && standaloneState.layerCount <= 15 && Date.now() - lastPreviewAt >= 1200) {
           lastPreviewAt = Date.now();
           try {
             const shotRes = await callMcpTool(screenshotTool, {
@@ -881,35 +884,31 @@ async function executeMcpToolWithLiveDrawInner(
         }
       }
 
+      // Fire post-batch preview and inspect asynchronously so the tool response returns immediately
       if (settings.autoPreview && screenshotTool) {
-        try {
-          const finalShot = await callMcpTool(screenshotTool, {
-            ...(docRef !== undefined ? { document: docRef } : {}),
-            ...shotBaseArgs,
-          });
-          const imgUrl = extractImageDataUrlFromMcpResult(finalShot);
-          if (imgUrl) updateStandaloneImage(imgUrl);
-        } catch {
-          // Ignore final screenshot error
-        }
+        void callMcpTool(screenshotTool, {
+          ...(docRef !== undefined ? { document: docRef } : {}),
+          ...shotBaseArgs,
+        })
+          .then(finalShot => {
+            const imgUrl = extractImageDataUrlFromMcpResult(finalShot);
+            if (imgUrl) updateStandaloneImage(imgUrl);
+          })
+          .catch(() => {});
       }
 
       if (inspectTool) {
-        try {
-          const inspectRes = await callMcpTool(
-            inspectTool,
-            inspectTool.endsWith('inspect_document') ? { outline: true } : {},
-          );
-          const summary = extractDocSummary(parseJsonSafe(extractTextFromMcpResult(inspectRes)));
-          if (summary) {
-            standaloneState.docName = summary.docName;
-            standaloneState.pageName = summary.pageName;
-            standaloneState.layerCount = summary.layerCount;
-            if (summary.layerCount === 0) updateStandaloneImage(null);
-          }
-        } catch {
-          // Ignore inspect error
-        }
+        void callMcpTool(inspectTool, inspectTool.endsWith('inspect_document') ? { outline: true } : {})
+          .then(inspectRes => {
+            const summary = extractDocSummary(parseJsonSafe(extractTextFromMcpResult(inspectRes)));
+            if (summary) {
+              standaloneState.docName = summary.docName;
+              standaloneState.pageName = summary.pageName;
+              standaloneState.layerCount = summary.layerCount;
+              if (summary.layerCount === 0) updateStandaloneImage(null);
+            }
+          })
+          .catch(() => {});
       }
 
       return {

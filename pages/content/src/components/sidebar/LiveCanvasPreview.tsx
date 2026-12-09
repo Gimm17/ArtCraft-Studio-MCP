@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { cn } from '@src/lib/utils';
+import { saveAutoPilotConfig } from '@src/utils/studioFeatures';
 
 type SplitMode = 'studio-42' | 'half-50' | 'dual-tab' | 'restore';
 
@@ -36,6 +37,7 @@ interface PreviewState {
 interface LoopGuardState {
   count: number;
   max: number;
+  unlimited?: boolean;
   paused: boolean;
 }
 
@@ -50,7 +52,7 @@ const LiveCanvasPreview: React.FC = () => {
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const [settings, setSettings] = useState<LiveDrawSettings>(DEFAULT_SETTINGS);
   const [splitMode, setSplitMode] = useState<SplitMode | null>(null);
-  const [guard, setGuard] = useState<LoopGuardState>({ count: 0, max: 6, paused: false });
+  const [guard, setGuard] = useState<LoopGuardState>({ count: 0, max: 25, unlimited: false, paused: false });
   const [collapsed, setCollapsed] = useState(false);
   const [expandedImg, setExpandedImg] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -143,8 +145,13 @@ const LiveCanvasPreview: React.FC = () => {
     }
   };
 
-  const handleResetGuard = () => {
-    window.dispatchEvent(new CustomEvent('artcraft:reset-loop-guard'));
+  const handleResetGuard = (resume = false) => {
+    window.dispatchEvent(new CustomEvent('artcraft:reset-loop-guard', { detail: { resume } }));
+  };
+
+  const handleSetUnlimitedAndResume = () => {
+    saveAutoPilotConfig({ maxTurns: 0 });
+    handleResetGuard(true);
   };
 
   useEffect(() => {
@@ -356,14 +363,35 @@ const LiveCanvasPreview: React.FC = () => {
           <span className="truncate font-medium">
             {guard.paused
               ? `Auto-Pilot paused (${guard.count}/${guard.max})`
-              : `Auto-Pilot turns: ${guard.count}/${guard.max}`}
+              : `Auto-Pilot: ${guard.count}/${guard.unlimited || guard.max === 0 ? '∞' : guard.max}`}
           </span>
-          <button
-            type="button"
-            onClick={handleResetGuard}
-            className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-[#FF8C52] hover:bg-[#F0783D] text-[#FFFDF5] flex-shrink-0">
-            Reset
-          </button>
+          <div className="flex items-center gap-1 flex-shrink-0 ml-2">
+            {guard.paused ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleResetGuard(true)}
+                  title="Reset hitungan & langsung lanjut submit hasil yang tertahan"
+                  className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#FF8C52] hover:bg-[#F0783D] text-[#FFFDF5]">
+                  Resume
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSetUnlimitedAndResume}
+                  title="Set Unlimited Auto-Pilot & Resume"
+                  className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#359FA0] hover:bg-[#287C7D] text-[#FFFDF5]">
+                  ∞
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleResetGuard(false)}
+                className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#FF8C52] hover:bg-[#F0783D] text-[#FFFDF5]">
+                Reset
+              </button>
+            )}
+          </div>
         </div>
       )}
 

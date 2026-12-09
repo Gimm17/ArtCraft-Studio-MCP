@@ -150,7 +150,7 @@ export class SSEPlugin implements ITransportPlugin {
     logger.debug(`Calling tool: ${toolName}`);
 
     try {
-      const result = await client.callTool({ name: toolName, arguments: args });
+      const result = await client.callTool({ name: toolName, arguments: args }, undefined, { timeout: 115000 });
       logger.debug(`Tool call completed: ${toolName}`);
       return result;
     } catch (error) {
